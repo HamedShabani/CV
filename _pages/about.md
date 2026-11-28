@@ -16,4 +16,4 @@ Outside of the lab, I stay grounded by cycling, swimming, and exploring the outd
 For more info
 ------
 
-Here you can <a href="files/Hamed_CV_English.pdf" download>download my CV</a>
+Here you can <a href="files/CV_Hamed_Shabaniv5.pdf" download>download my CV</a>
