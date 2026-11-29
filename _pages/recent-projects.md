@@ -23,11 +23,13 @@ I work on the electronics of a measurement system that characterizes the magneto
 
 I design electromagnetic coils for stimulating nanoparticles, from micrometer-scale to centimeter-scale coils, for low and high frequencies, with a focus on keeping tissue heating within safe limits. Using COMSOL, I iterate on different coil geometries to understand how they influence both the magnetic field strength and the temperature distribution. The micrometer-scale coil array is currently at the design and simulation stage.
 
-**Low frequency**
+**Low frequency: optimizing the coil size**
+
+At low frequencies, I use the simulation to optimize the size of the coil, so that it gives the magnetic field strength I need over the region where the particles are.
 
 ![Low-frequency coil simulation](/images/coil_low_frequency_combined.png)
 
-*COMSOL simulation of a coil for low frequencies: magnetic flux density in a 2D cross-section (a) and in a 3D cross-section (b).*
+*COMSOL simulation for optimizing the coil size at low frequencies: magnetic flux density in a 2D cross-section (a) and in a 3D cross-section (b).*
 
 **High frequency, with a magnetic core**
 
