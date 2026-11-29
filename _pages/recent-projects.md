@@ -7,8 +7,42 @@ author_profile: true
 
 ## Current Work
 
+### Measurement system for magnetoelectric nanoparticles
 
+I work on the electronics of a measurement system that characterizes the magnetoelectric response of nanoparticles. A Helmholtz coil creates a magnetic field around the sample, a pickup coil collects the signal from the particles, and a lock-in amplifier picks it out of the noise. The signal is read out live on a computer.
 
-I am currently exploring how to design an electromagnetic coil for wireless neural stimulation using magnetoelectric nanoparticles, with a focus on keeping tissue heating within safe limits. Using COMSOL, I iterate on different coil geometries to understand how they influence both magnetic field strength and temperature distribution. In parallel, I am also simulating core–shell piezoelectric/magnetoelectric nanoparticles to study how they can mechanically stimulate neurons under external fields. I keep running into the same trade-off between getting strong enough fields and not overheating the tissue, which has been interesting (and sometimes frustrating) to work through. This work is ongoing, and I am continuously refining both the coil design and the particle response through simulation.
+![Measurement system schematic](/images/lockin_measurement_setup.svg)
 
-![Coil simulation](/images/coil-field.png)
+*Signal path of the measurement system: (1) USB connection to the PC, (2) reference signal to the amplifier, (3) drive current through the Helmholtz coils, (4) pickup coil signal to the preamp, (5) amplified signal to the lock-in.*
+
+![Helmholtz coil simulation](/images/helmholtz_simulation.png)
+
+*COMSOL simulation of the Helmholtz coil pair: magnetic flux density in a 2D axisymmetric cross-section. The field is fairly uniform between the two coils, where the sample is placed.*
+
+### Coil design for wireless nanoparticle stimulation
+
+I design electromagnetic coils for stimulating nanoparticles, from micrometer-scale to centimeter-scale coils, for low and high frequencies, with a focus on keeping tissue heating within safe limits. Using COMSOL, I iterate on different coil geometries to understand how they influence both the magnetic field strength and the temperature distribution. The micrometer-scale coil array is currently at the design and simulation stage.
+
+**Low frequency**
+
+![Low-frequency coil simulation](/images/coil_low_frequency_combined.png)
+
+*COMSOL simulation of a coil for low frequencies: magnetic flux density in a 2D cross-section (a) and in a 3D cross-section (b).*
+
+**High frequency, with a magnetic core**
+
+![High-frequency coil simulation](/images/coil_high_frequency_combined.png)
+
+*COMSOL simulation of a coil with a magnetic core at high frequency: (a) magnetic flux density in 3D, (b) electric field, (c) temperature after 30 s.*
+
+### Simulation of core–shell magnetoelectric nanoparticles
+
+CoFe₂O₄–BaTiO₃ core–shell nanoparticles turn a magnetic field into an electric potential. The magnetic core deforms in the field, and the strain makes the piezoelectric shell produce a voltage. I simulate this in COMSOL in a static field of 220 mT to see how the shell thickness changes the potential and the mechanical stress. In my simulations, a thinner shell gives the highest potential, about 0.53 mV at a shell radius of 10 nm compared with 0.36 mV at 20 nm.
+
+![Nanoparticle simulation](/images/np_simulation_combined.png)
+
+*COMSOL simulation of a CoFe₂O₄–BaTiO₃ core–shell nanoparticle in a static (DC) magnetic field of 220 mT, for shell radii of 10, 15 and 20 nm. Top: electric potential. Bottom: von Mises stress. Each panel uses its own color scale. Material system as in Duran Toro et al., ACS Applied Nano Materials 8(43), 20676–20684, 2025.*
+
+### Lab automation software
+
+I built software that synchronizes the stimulator and the microscope in our lab, so that stimulation and imaging run together as one setup.
