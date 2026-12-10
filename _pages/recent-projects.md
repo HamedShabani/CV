@@ -52,3 +52,19 @@ I built a software tool, the TTL Sync Controller, that synchronizes the stimulat
 ![TTL Sync Controller](/CV/images/ttl_sync_controller.png)
 
 *The TTL Sync Controller: stimulus settings and session settings at the top, and the live TTL signals of the stimulus and the camera below.*
+
+### Workshop on coil design and magnetic field measurement
+
+In October 2026 I organized and taught a one-day workshop for students of FAU. The morning covered magnetic fields, coil design and magnetic nanoparticles. In the afternoon, the participants modelled a coil in COMSOL, measured its field with a probe, a pick-up coil and an oscilloscope, and compared the measurement with their simulation.
+
+<!--
+Add slide images here once the PNG files are in /CV/images/, then remove the comment marks.
+
+![Workshop agenda](/CV/images/workshop_agenda.png)
+
+*The six modules of the workshop, from electromagnetism and coil design to the practical demonstration.*
+
+![Workshop coil model](/CV/images/workshop_coil_model.png)
+
+*Slide from the workshop: modelling a coil in COMSOL and comparing the centre field with a probe measurement.*
+-->
