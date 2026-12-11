@@ -41,7 +41,7 @@ At low frequencies, I use the simulation to optimize the size of the coil, so th
 
 For the microscope setup we make our own coils. The photo shows a coil being wound with enamelled copper wire on a hand winding machine with a turn counter.
 
-![Custom coil for the microscope setup](/CV/images/coil_microscope_winding.jpg)
+![Custom coil for the microscope setup](/CV/images/coil_microscope_winding.png)
 
 *A custom coil for the microscope setup, wound with enamelled copper wire on a hand winding machine.*
 
