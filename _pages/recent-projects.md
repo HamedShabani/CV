@@ -37,6 +37,14 @@ At low frequencies, I use the simulation to optimize the size of the coil, so th
 
 *COMSOL simulation of a coil with a magnetic core at high frequency: (a) magnetic flux density in 3D, (b) electric field, (c) temperature after 30 s.*
 
+**Custom-made coil for the microscope setup**
+
+For the microscope setup we make our own coils. The photo shows a coil being wound with enamelled copper wire on a hand winding machine with a turn counter.
+
+![Custom coil for the microscope setup](/CV/images/coil_microscope_winding.jpg)
+
+*A custom coil for the microscope setup, wound with enamelled copper wire on a hand winding machine.*
+
 ### Simulation of core–shell magnetoelectric nanoparticles
 
 CoFe₂O₄–BaTiO₃ core–shell nanoparticles turn a magnetic field into an electric potential. The magnetic core deforms in the field, and the strain makes the piezoelectric shell produce a voltage. I simulate this in COMSOL in a static field of 220 mT to see how the shell thickness changes the potential and the mechanical stress. In my simulations, a thinner shell gives the highest potential, about 0.53 mV at a shell radius of 10 nm compared with 0.36 mV at 20 nm.
