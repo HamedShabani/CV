@@ -5,31 +5,25 @@ permalink: /recent-projects/
 author_profile: true
 ---
 
-This is where I write down what I am working on at the Biointerfaces Laboratory. We make magnetoelectric materials, and a big part of my job is building the electronics and setups that tell us whether they actually work. The newest story comes first.
+I work at the Biointerfaces Laboratory, where we make magnetoelectric materials. These are materials that turn a magnetic field into an electric signal, and they could one day be used to stimulate cells without wires. My job is mostly the engineering around them, the measurement electronics, the coils and the software that tie the experiments together. This page collects what I am working on.
 
-## Teaching our measurement setup to read pellets
+## Measuring how well a material responds
 
-Most of our samples are nanoparticles, and for those the measurement is quite simple in principle. A pair of Helmholtz coils puts a magnetic field around the sample, a pickup coil collects what the sample gives back, and a lock-in amplifier pulls that tiny signal out of the noise. Everything is read live on a computer. The diagram shows the signal path as it looks today, with a pellet as the sample.
+Whenever the lab makes a new material, we want to know how much voltage it gives for a given magnetic field. For that I look after a lock-in measurement setup. A computer and the lock-in board generate a reference signal, an amplifier drives it through a pair of Helmholtz coils, and the sample sits in the field between them. Its tiny response goes through a preamp back into the lock-in, which pulls it out of the noise and sends it to the computer.
 
 ![Measurement system schematic for pellets](/CV/images/lockin_measurement_setup_pellet.svg)
 
-*The signal path for pellets. (1) USB connection to the PC, (2) reference signal to the amplifier, (3) drive current through the Helmholtz coils, (4) pellet signal to the preamp, (5) amplified signal to the lock-in. For nanoparticle samples a pickup coil takes the place of the pellet.*
+*The signal path for a pellet sample. (1) USB connection to the PC, (2) reference signal to the amplifier, (3) drive current through the Helmholtz coils, (4) pellet signal to the preamp, (5) amplified signal to the lock-in. For nanoparticle samples a pickup coil takes the place of the pellet.*
 
-![Helmholtz coil simulation](/CV/images/helmholtz_simulation.png)
+### A new preamp for pellets
 
-*A COMSOL simulation of the Helmholtz pair, showing the magnetic flux density in a 2D axisymmetric cross-section. The field is fairly uniform between the coils, where the sample sits.*
-
-### The problem with pellets
-
-Then the lab started pressing solid pellets, bismuth ferrite for example, and the setup had to learn something new. A pellet has no coil. It is a small capacitor of a few tens of picofarads, and at 500 Hz it looks like a source of almost 9 MΩ. That is a very weak, very high impedance source, so whatever reads it must take next to no current from it.
-
-The amplifier I had been using for the coil was an AD620, and with the pellets it simply did not behave. The signal came out visibly bent. So I went back to the drawing board and built a new preamp around the INA121, which has a FET input made for exactly this kind of source. Before soldering anything I modelled it in LTspice and compared it with the AD620.
+The weak link was the preamp. Nanoparticles are read with a pickup coil, but a pressed pellet, bismuth ferrite for example, is a small capacitor of a few tens of picofarads. At 500 Hz it looks like a source of almost 9 MΩ, so whatever reads it must take next to no current from it. The AD620 I used with the coil could not do that and the signal came out visibly bent. I built a new preamp around the INA121, which has a FET input, and compared the two in LTspice before touching the bench.
 
 ![Block diagram of the preamp](/CV/images/preamp_block_diagram.png)
 
 *Where the preamp sits between the sample and the lock-in amplifier.*
 
-The comparison was mostly about noise. At the top of the band the INA121 is limited by the pellet itself, which is as good as it gets. At lower frequencies the bias resistors start to matter, and that is where the AD620 falls apart. A bigger bias resistor, 4.7 GΩ instead of 470 MΩ, helps the INA121 a lot and does nothing for the AD620.
+At the top of the band the INA121 is limited by the pellet itself, which is as good as it gets. At lower frequencies the bias resistors start to matter, and that is where the AD620 falls apart.
 
 ![LTspice model, noise and transient runs](/CV/images/preamp_figure_results.png)
 
@@ -37,25 +31,15 @@ The comparison was mostly about noise. At the top of the band the INA121 is limi
 
 In simulation the INA121 reaches about 85 nV/√Hz at 500 Hz, close to the 72 nV/√Hz of the pellet itself, while the AD620 is roughly seven times noisier. Next I will build the board and measure it with a 36 pF capacitor in place of the pellet.
 
-## A day of coils and magnetic fields
+### The field between the coils
 
-I organized and taught a one-day workshop for FAU students. In the morning we went through magnetic fields, coil design and magnetic nanoparticles. In the afternoon the participants modelled a coil in COMSOL, measured its field with a probe, a pickup coil and an oscilloscope, and compared the measurement with their simulation.
+The other half of the setup is the field. I simulated the Helmholtz pair in COMSOL to check that the field is fairly uniform where the sample sits.
 
-<!--
-Add slide images here once the PNG files are in /CV/images/, then remove the comment marks.
+![Helmholtz coil simulation](/CV/images/helmholtz_simulation.png)
 
-![Workshop agenda](/CV/images/workshop_agenda.png)
+*A COMSOL simulation of the Helmholtz pair, showing the magnetic flux density in a 2D axisymmetric cross-section.*
 
-*The six modules of the workshop, from electromagnetism and coil design to the practical demonstration.*
-
-![Workshop coil model](/CV/images/workshop_coil_model.png)
-
-*A slide from the workshop on modelling a coil in COMSOL and comparing the centre field with a probe measurement.*
--->
-
-## Ongoing work
-
-### Coils for wireless nanoparticle stimulation
+## Coils for wireless nanoparticle stimulation
 
 A lot of my time goes into coils. I design them for stimulating nanoparticles, from micrometer to centimeter scale and for low and high frequencies, always keeping an eye on tissue heating. In COMSOL I try different geometries and see how they change the field and the temperature. The micrometer coil array is still at the design stage.
 
@@ -77,7 +61,7 @@ A lot of my time goes into coils. I design them for stimulating nanoparticles, f
 
 *Winding a custom coil with enamelled copper wire.*
 
-### Core–shell magnetoelectric nanoparticles in simulation
+## Core–shell nanoparticles in simulation
 
 The nanoparticles we care about most have a magnetic core and a piezoelectric shell. In a field the core deforms, and the strain makes the shell produce a voltage. I simulate this for CoFe₂O₄–BaTiO₃ in COMSOL, in a static field of 220 mT, to see how the shell thickness changes the potential and the stress. A thinner shell gives the highest potential, about 0.53 mV at a shell radius of 10 nm against 0.36 mV at 20 nm.
 
@@ -85,10 +69,26 @@ The nanoparticles we care about most have a magnetic core and a piezoelectric sh
 
 *A CoFe₂O₄–BaTiO₃ nanoparticle in a static 220 mT field, for shell radii of 10, 15 and 20 nm. Top row shows the electric potential and bottom row the von Mises stress, each with its own color scale. The material system follows Duran Toro et al., ACS Applied Nano Materials 8(43), 20676–20684, 2025.*
 
-### A tool to keep the stimulator and the microscope in sync
+## Keeping the stimulator and the microscope in sync
 
 When we image cells under the microscope while stimulating them, the stimulus and the camera have to agree on time. I built the TTL Sync Controller for this. It synchronizes the stimulator with the microscope camera and checks the timing between them. It controls a Keysight 33210A function generator over VISA and logs the stimulus and camera TTL signals with an AD3 logger. The recording can wait for the camera's start signal, the stimulus then starts after a set baseline and runs for the chosen number of trials, and at the end the tool writes a timing report.
 
 ![TTL Sync Controller](/CV/images/ttl_sync_controller.png)
 
 *Stimulus and session settings at the top and the live TTL signals of the stimulus and the camera below.*
+
+## A workshop on coils and magnetic fields
+
+I organized and taught a one-day workshop for FAU students. In the morning we went through magnetic fields, coil design and magnetic nanoparticles. In the afternoon the participants modelled a coil in COMSOL, measured its field with a probe, a pickup coil and an oscilloscope, and compared the measurement with their simulation.
+
+<!--
+Add slide images here once the PNG files are in /CV/images/, then remove the comment marks.
+
+![Workshop agenda](/CV/images/workshop_agenda.png)
+
+*The six modules of the workshop, from electromagnetism and coil design to the practical demonstration.*
+
+![Workshop coil model](/CV/images/workshop_coil_model.png)
+
+*A slide from the workshop on modelling a coil in COMSOL and comparing the centre field with a probe measurement.*
+-->
