@@ -9,13 +9,12 @@ Notes from my work at the Biointerfaces Laboratory, where we make magnetoelectri
 
 ## The measurement system, and a new preamp for pellets
 
-*December 2026*
 
 I work on the electronics of a system that measures the magnetoelectric response of our materials. A Helmholtz coil creates a magnetic field around the sample, a sensor collects the signal, and a lock-in amplifier picks it out of the noise. The signal is read out live on a computer.
 
-![Measurement system schematic](/CV/images/lockin_measurement_setup.svg)
+![Measurement system schematic for pellets](/CV/images/lockin_measurement_setup_pellet.svg)
 
-*The signal path. (1) USB connection to the PC, (2) reference signal to the amplifier, (3) drive current through the Helmholtz coils, (4) sensor signal to the preamp, (5) amplified signal to the lock-in.*
+*The signal path for pellets. (1) USB connection to the PC, (2) reference signal to the amplifier, (3) drive current through the Helmholtz coils, (4) pellet signal to the preamp, (5) amplified signal to the lock-in. For nanoparticle samples a pickup coil takes the place of the pellet.*
 
 ![Helmholtz coil simulation](/CV/images/helmholtz_simulation.png)
 
