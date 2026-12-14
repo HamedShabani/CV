@@ -5,12 +5,11 @@ permalink: /recent-projects/
 author_profile: true
 ---
 
-Notes from my work at the Biointerfaces Laboratory, where we make magnetoelectric materials and build the electronics to measure them. The newest note comes first.
+This is where I write down what I am working on at the Biointerfaces Laboratory. We make magnetoelectric materials, and a big part of my job is building the electronics and setups that tell us whether they actually work. The newest story comes first.
 
-## The measurement system, and a new preamp for pellets
+## Teaching our measurement setup to read pellets
 
-
-I work on the electronics of a system that measures the magnetoelectric response of our materials. A Helmholtz coil creates a magnetic field around the sample, a sensor collects the signal, and a lock-in amplifier picks it out of the noise. The signal is read out live on a computer.
+Most of our samples are nanoparticles, and for those the measurement is quite simple in principle. A pair of Helmholtz coils puts a magnetic field around the sample, a pickup coil collects what the sample gives back, and a lock-in amplifier pulls that tiny signal out of the noise. Everything is read live on a computer. The diagram shows the signal path as it looks today, with a pellet as the sample.
 
 ![Measurement system schematic for pellets](/CV/images/lockin_measurement_setup_pellet.svg)
 
@@ -20,41 +19,27 @@ I work on the electronics of a system that measures the magnetoelectric response
 
 *A COMSOL simulation of the Helmholtz pair, showing the magnetic flux density in a 2D axisymmetric cross-section. The field is fairly uniform between the coils, where the sample sits.*
 
-### Block 4, the preamp
+### The problem with pellets
 
-For nanoparticles the sensor is a pickup coil. For the solid transducers our lab makes, such as bismuth ferrite pellets, the sensor is the pellet itself, a capacitive source of about 8.8 MΩ at 500 Hz. The AD620 I used with the coil distorted the signal here, so I designed a new preamp around the INA121 with a FET input and compared the two in LTspice.
+Then the lab started pressing solid pellets, bismuth ferrite for example, and the setup had to learn something new. A pellet has no coil. It is a small capacitor of a few tens of picofarads, and at 500 Hz it looks like a source of almost 9 MΩ. That is a very weak, very high impedance source, so whatever reads it must take next to no current from it.
+
+The amplifier I had been using for the coil was an AD620, and with the pellets it simply did not behave. The signal came out visibly bent. So I went back to the drawing board and built a new preamp around the INA121, which has a FET input made for exactly this kind of source. Before soldering anything I modelled it in LTspice and compared it with the AD620.
 
 ![Block diagram of the preamp](/CV/images/preamp_block_diagram.png)
 
-*The signal chain for a pellet. A drive coil sweeps a field up to 500 Hz and the preamp feeds the lock-in amplifier.*
+*Where the preamp sits between the sample and the lock-in amplifier.*
 
-![LTspice model of the preamp](/CV/images/preamp_schematic.png)
+The comparison was mostly about noise. At the top of the band the INA121 is limited by the pellet itself, which is as good as it gets. At lower frequencies the bias resistors start to matter, and that is where the AD620 falls apart. A bigger bias resistor, 4.7 GΩ instead of 470 MΩ, helps the INA121 a lot and does nothing for the AD620.
 
-*The LTspice model with the pellet, the bias network, the instrumentation amplifier and the supplies.*
+![LTspice model, noise and transient runs](/CV/images/preamp_figure_results.png)
 
-![Simulated input noise](/CV/images/preamp_noise_spectrum.png)
+*A, the LTspice model. B, simulated input noise, with the pellet's own noise as the dotted line. C, transient runs for the INA121 (a to f) and the AD620 (g to l), each with both bias resistors. D, the raw LTspice plot window.*
 
-*Simulated input noise with the transducer loss included. The dotted line is the noise of the transducer itself.*
+In simulation the INA121 reaches about 85 nV/√Hz at 500 Hz, close to the 72 nV/√Hz of the pellet itself, while the AD620 is roughly seven times noisier. Next I will build the board and measure it with a 36 pF capacitor in place of the pellet.
 
-![Transient runs for the INA121 and the AD620](/CV/images/preamp_time_domain_panels.png)
+## A day of coils and magnetic fields
 
-*Transient runs in LTspice for three inputs, 500 µV at 10 Hz (left), 100 µV at 100 Hz (middle) and 500 µV at 100 Hz (right). Rows show the input and output of the INA121 (a to f) and of the AD620 (g to l), each with a 470 MΩ and a 4.7 GΩ bias resistor. Noise was added at the amplifier inputs.*
-
-![The original LTspice plot window](/CV/images/preamp_time_domain.png)
-
-*The original LTspice plot window for the 500 µV, 100 Hz runs, with the output at the top, the input in the middle and both at the bottom.*
-
-- At 500 Hz the INA121 reaches about 85 nV/√Hz, close to the 72 nV/√Hz of the transducer itself. The AD620 is about 7 times noisier, and 17 times at 10 Hz.
-- A 4.7 GΩ bias resistor cuts the INA121 noise at 10 Hz by about 2.8 times. It does not help the AD620, because its input current noise flows through the larger resistor.
-- With a 500 µV, 100 Hz input the INA121 output noise is about 0.11 mV rms and the AD620 output noise is 1.8 to 5.7 mV rms.
-
-Everything here is simulated. The real loss of a pellet rises toward low frequency, so the real noise below 500 Hz will be somewhat higher. Next I will measure the output noise of an INA121 board with a 36 pF capacitor in place of the transducer.
-
-## A workshop on coils and magnetic fields
-
-*October 2026*
-
-I organized and taught a one-day workshop for FAU students. The morning covered magnetic fields, coil design and magnetic nanoparticles. In the afternoon the participants modelled a coil in COMSOL, measured its field with a probe, a pick-up coil and an oscilloscope, and compared the measurement with their simulation.
+I organized and taught a one-day workshop for FAU students. In the morning we went through magnetic fields, coil design and magnetic nanoparticles. In the afternoon the participants modelled a coil in COMSOL, measured its field with a probe, a pickup coil and an oscilloscope, and compared the measurement with their simulation.
 
 <!--
 Add slide images here once the PNG files are in /CV/images/, then remove the comment marks.
@@ -72,21 +57,21 @@ Add slide images here once the PNG files are in /CV/images/, then remove the com
 
 ### Coils for wireless nanoparticle stimulation
 
-I design coils for stimulating nanoparticles, from micrometer to centimeter scale and for low and high frequencies, always with tissue heating in mind. In COMSOL I try different geometries to see how they change the field strength and the temperature. The micrometer coil array is still at the design and simulation stage.
+A lot of my time goes into coils. I design them for stimulating nanoparticles, from micrometer to centimeter scale and for low and high frequencies, always keeping an eye on tissue heating. In COMSOL I try different geometries and see how they change the field and the temperature. The micrometer coil array is still at the design stage.
 
-**Low frequency, optimizing the coil size.** At low frequencies I use the simulation to find the coil size that gives the field I need over the region where the particles are.
+**Low frequency.** Here the simulation helps me find the coil size that gives the field I need over the region where the particles are.
 
 ![Low-frequency coil simulation](/CV/images/coil_low_frequency_combined.png)
 
 *Magnetic flux density in a 2D cross-section (a) and a 3D cross-section (b).*
 
-**High frequency, with a magnetic core.**
+**High frequency, with a magnetic core.** Adding a core concentrates the field, but at high frequency it also changes the heating, so I look at both together.
 
 ![High-frequency coil simulation](/CV/images/coil_high_frequency_combined.png)
 
 *A coil with a magnetic core at high frequency. (a) Magnetic flux density in 3D, (b) electric field, (c) temperature after 30 s.*
 
-**A custom coil for the microscope setup.** For the microscope setup we make our own coils. The photo shows one being wound with enamelled copper wire on a hand winding machine with a turn counter.
+**A custom coil for the microscope setup.** The microscope setup needs coils that fit around it, so we make our own. The photo shows one being wound with enamelled copper wire on a hand winding machine with a turn counter.
 
 ![Custom coil for the microscope setup](/CV/images/coil_microscope_winding.png)
 
@@ -94,7 +79,7 @@ I design coils for stimulating nanoparticles, from micrometer to centimeter scal
 
 ### Core–shell magnetoelectric nanoparticles in simulation
 
-CoFe₂O₄–BaTiO₃ core–shell nanoparticles turn a magnetic field into an electric potential. The magnetic core deforms in the field, and the strain makes the piezoelectric shell produce a voltage. I simulate this in COMSOL in a static field of 220 mT to see how the shell thickness changes the potential and the stress. A thinner shell gives the highest potential, about 0.53 mV at a shell radius of 10 nm against 0.36 mV at 20 nm.
+The nanoparticles we care about most have a magnetic core and a piezoelectric shell. In a field the core deforms, and the strain makes the shell produce a voltage. I simulate this for CoFe₂O₄–BaTiO₃ in COMSOL, in a static field of 220 mT, to see how the shell thickness changes the potential and the stress. A thinner shell gives the highest potential, about 0.53 mV at a shell radius of 10 nm against 0.36 mV at 20 nm.
 
 ![Nanoparticle simulation](/CV/images/np_simulation_combined.png)
 
@@ -102,7 +87,7 @@ CoFe₂O₄–BaTiO₃ core–shell nanoparticles turn a magnetic field into an 
 
 ### A tool to keep the stimulator and the microscope in sync
 
-I built the TTL Sync Controller, which synchronizes the stimulator with the microscope camera and checks the timing between them. It controls a Keysight 33210A function generator over VISA and logs the stimulus and camera TTL signals with an AD3 logger. The recording can wait for the camera's start signal, the stimulus then starts after a set baseline and runs for the chosen number of trials, and at the end the tool writes a timing report.
+When we image cells under the microscope while stimulating them, the stimulus and the camera have to agree on time. I built the TTL Sync Controller for this. It synchronizes the stimulator with the microscope camera and checks the timing between them. It controls a Keysight 33210A function generator over VISA and logs the stimulus and camera TTL signals with an AD3 logger. The recording can wait for the camera's start signal, the stimulus then starts after a set baseline and runs for the chosen number of trials, and at the end the tool writes a timing report.
 
 ![TTL Sync Controller](/CV/images/ttl_sync_controller.png)
 
