@@ -17,7 +17,7 @@ Whenever the lab makes a new material, we want to know how much voltage it gives
 
 ### A new preamp for pellets
 
-The weak link was the preamp. Nanoparticles are read with a pickup coil, but a pressed pellet, bismuth ferrite for example, is a small capacitor of a few tens of picofarads. At 500 Hz it looks like a source of almost 9 MΩ, so whatever reads it must take next to no current from it. The AD620 I used with the coil could not do that and the signal came out visibly bent. I built a new preamp around the INA121, which has a FET input, and compared the two in LTspice before touching the bench.
+The weak link was the preamp. Nanoparticles are read with a pickup coil, but a pressed pellet, bismuth ferrite for example, is a very different source. I measured mine with an Analog Discovery 3 impedance analyzer. At high frequency it is a small capacitor of about 25 pF, but in my working band of 1 Hz to 1 kHz it is a lossy, high-impedance source: roughly 26 MΩ at 10 Hz and 3 to 4 MΩ at 500 Hz to 1 kHz. Whatever reads it must take next to no current from it. The AD620 I used with the coil could not do that and the signal came out visibly bent. I built a new preamp around the INA121, which has a FET input, and compared the two in LTspice before touching the bench.
 
 ![Block diagram of the preamp](/CV/images/preamp_block_diagram.png)
 
@@ -27,9 +27,11 @@ At the top of the band the INA121 is limited by the pellet itself, which is as g
 
 ![LTspice model, noise and transient runs](/CV/images/preamp_figure_results.png)
 
-*A, the LTspice model. B, simulated input noise, with the pellet's own noise as the dotted line. C, transient runs for the INA121 (a to f) and the AD620 (g to l), each with both bias resistors. D, the raw LTspice plot window.*
+*A, the LTspice model. B, simulated input noise, with the noise of a clean 36 pF source as the dotted line. C, transient runs for the INA121 (a to f) and the AD620 (g to l), each with both bias resistors. D, the raw LTspice plot window.*
 
-In simulation the INA121 reaches about 85 nV/√Hz at 500 Hz, close to the 72 nV/√Hz of the pellet itself, while the AD620 is roughly seven times noisier. Next I will build the board and measure it with a 36 pF capacitor in place of the pellet.
+In simulation the INA121 reaches about 85 nV/√Hz at 500 Hz, close to the 72 nV/√Hz of a clean 36 pF source with a small loss, while the AD620 is roughly seven times noisier. My impedance measurements then showed that the real pellet is lossier than that model and makes more noise of its own, roughly 200 nV/√Hz at 500 Hz by my estimate, so the pellet rather than the amplifier will set the noise floor. Next I will build the board and measure it with a 36 pF capacitor in place of the pellet.
+
+[Read the full write-up: how I simulated the two preamps and what I learned about high-impedance transducers.](/low-noise-preamp-for-high-impedance-transducers/)
 
 ### The field between the coils
 
