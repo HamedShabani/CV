@@ -6,24 +6,29 @@
 
 main:
 
-
   #- title: "Talks"
-  #  url: /talks/    
+  #  url: /talks/
 
   #- title: "Teaching"
-   # url: /teaching/    
-    
+  #  url: /teaching/
+
   #- title: "Portfolio"
   #  url: /portfolio/
-        
+
   #- title: "Blog Posts"
   #  url: /year-archive/
-    
+
   - title: "CV"
     url: /cv/
 
   - title: "Publications"
-    url: /publications/  #- title: "Guide"
-  #  url: /markdown/
+    url: /publications/
+
   - title: "Recent Projects"
     url: /recent-projects/
+
+  - title: "Preamp Blog"
+    url: /low-noise-preamp-for-high-impedance-transducers/
+
+  #- title: "Guide"
+  #  url: /markdown/
