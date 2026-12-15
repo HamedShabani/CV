@@ -31,7 +31,7 @@ At the top of the band the INA121 is limited by the pellet itself, which is as g
 
 In simulation the INA121 reaches about 85 nV/√Hz at 500 Hz, close to the 72 nV/√Hz of a clean 36 pF source with a small loss, while the AD620 is roughly seven times noisier. My impedance measurements then showed that the real pellet is lossier than that model and makes more noise of its own, roughly 200 nV/√Hz at 500 Hz by my estimate, so the pellet rather than the amplifier will set the noise floor. Next I will build the board and measure it with a 36 pF capacitor in place of the pellet.
 
-[Read the full write-up: how I simulated the two preamps and what I learned about high-impedance transducers.]({{ site.baseurl }}/low-noise-preamp-for-high-impedance-transducers/)
+[Read the full write-up: how I simulated the two preamps and what I learned about high-impedance transducers.](/CV//low-noise-preamp-for-high-impedance-transducers/)
 
 ### The field between the coils
 
