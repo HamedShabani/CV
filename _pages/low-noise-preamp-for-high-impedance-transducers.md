@@ -1,7 +1,9 @@
-# INA121 vs AD620 preamp for the BiFeO3 pellet: noise in LTspice
-
-Dec 14, 2026 · @haghir
-
+---
+layout: single
+title: "A low-noise preamp for high-impedance transducers"
+permalink: /low-noise-preamp-for-high-impedance-transducers/
+author_profile: true
+---
 Today I want to share my experience with the transducers we develop in the biointerfaces lab, where I work as a researcher. They are meant to convert magnetic flux into an electrical signal. The challenge is to build a device that can measure the response of these transducers at different frequencies, so that we can characterize the materials we synthesize.
 
 It may look trivial at first: connect the transducer to a differential amplifier, then read its voltage with a lock-in amplifier. It is harder than it looks. A differential amplifier removes common noise such as power-line pickup, but it cannot fix the real problem: the transducer is capacitive and has a high impedance. My frequency range of interest is below 1000 Hz, and down there the impedance is huge and the pellet delivers only a tiny current.
@@ -43,7 +45,7 @@ Here is the part that confused me for a long time. Every noise number in this po
 
 Think of the density as rain on a roof: so much water per square metre. The bandwidth is the size of your roof, and a wider roof catches more. There is one twist. Noise at different frequencies is independent, so it adds up as *power*, not as voltage. Power goes as density² × bandwidth, so the voltage you read goes as **density × √bandwidth**. Open the band 100 times wider and you get 10 times more noise voltage, not 100.
 
-&#91;image: A 20 Hz sine of 1.5 microvolt peak read with 100 nV per root hertz noise in bandwidths of 50, 200 and 1000 Hz, with the distribution of a single reading beside each trace\]
+![A 20 Hz sine of 1.5 microvolt peak read with 100 nV per root hertz noise in bandwidths of 50, 200 and 1000 Hz, with the distribution of a single reading beside each trace](/CV/images/noise-density-to-reading.png)
 
 *A 20 Hz sine of 1.5 µV peak, read through three bandwidths with the same 100 nV/√Hz of noise. The curve on the right shows how much a single reading can wander. Its width is the rms noise. The noise is simulated white noise, cut at the stated bandwidth.*
 
@@ -53,7 +55,7 @@ So the bandwidth is the knob you control. Same noise density in all three plots,
 
 Here is the input of my amplifier, drawn the way noise sees it. I refer everything back to the pellet voltage, which is the input, so every noise below is in "pellet volts". The four numbered sources are the ones I simulate in LTspice.
 
-&#91;image: Equivalent circuit: pellet with loss resistor, bias resistor to ground and amplifier input, with four numbered noise sources and the values used in the LTspice model\]
+![Equivalent circuit: pellet with loss resistor, bias resistor to ground and amplifier input, with four numbered noise sources and the values used in the LTspice model](/CV/images/noise-sources-circuit.png)
 
 *The four noise sources between the pellet and the amplifier. All four are simulated in LTspice.*
 
@@ -71,7 +73,7 @@ A bigger bias resistor means less noise current and a lower corner, which is gre
 
 This is my estimate for the INA121 with 470 MΩ bias resistors, from the formulas and not from LTspice. Each colored line is one source and the thick black line is their total. The loudest line wins.
 
-&#91;image: Noise at the pellet against frequency for each of the four sources and their total, for the PVDF film and the BFO pellet with the INA121 and 470 MΩ bias resistors\]
+![Noise at the pellet against frequency for each of the four sources and their total, for the PVDF film and the BFO pellet with the INA121 and 470 MΩ bias resistors](/CV/images/noise-by-source.png)
 
 *Estimated noise at the pellet by source. PVDF film: 37 pF and a constant loss tangent of 0.035, so its pellet-loss line is probably too low at 10 Hz. BFO pellet: series resistance and impedance read from the analyzer at 10 Hz, 100 Hz and 1 kHz, joined with straight lines on the log plot.*
 
@@ -81,25 +83,25 @@ What I read from it: for the PVDF film at low frequency the bias resistor (purpl
 
 I have two high-impedance samples on my bench, a PVDF film and a bismuth ferrite pellet. I measured both with an Analog Discovery 3 impedance analyzer (1 V, 1 MΩ reference resistor). All numbers below are read off these plots, so they are rounded.
 
-&#91;image: My bismuth ferrite pellet on a slide, connected by a twisted pair of wires to the Analog Discovery 3 impedance analyzer adapter\]
+![My bismuth ferrite pellet on a slide, connected by a twisted pair of wires to the Analog Discovery 3 impedance analyzer adapter](/CV/images/pellet-ad3-setup.jpg)
 
 *My bismuth ferrite pellet on its slide, wired with a twisted pair to the Analog Discovery 3 impedance analyzer, which is how I measured the impedance below.*
 
 **The PVDF film is the well-behaved one.** Its impedance falls as a perfectly straight 1/f line over almost six decades, which is exactly what a capacitor does, and its phase stays close to −90°. A textbook capacitor.
 
-&#91;image: Analog Discovery 3, PVDF film, 500 Hz to 5 MHz: capacitance (top) and phase (bottom)\]
+![Analog Discovery 3, PVDF film, 500 Hz to 5 MHz: capacitance (top) and phase (bottom)](/CV/images/pvdf-capacitance.png)
 
-&#91;image: Analog Discovery 3, PVDF film, 10 Hz to 5.6 MHz: impedance (top) and phase (bottom)\]
+![Analog Discovery 3, PVDF film, 10 Hz to 5.6 MHz: impedance (top) and phase (bottom)](/CV/images/pvdf-impedance.png)
 
 It is about 37 pF at 500 Hz, and at 10 Hz it sits near 430 MΩ. Two things to watch. Below about 150 Hz the analyzer flags "Resistor too low", because the film is far above its 1 MΩ reference, so down there I trust the capacitance more than the phase. And the spike in the phase near 50 Hz is most likely the mains. When your source is hundreds of megaohms, it picks up the whole room.
 
 **The bismuth ferrite pellet is the interesting one: it is not a clean capacitor.** At high frequency it behaves: about 25 pF, flat from 50 kHz to 25 MHz (that includes leads and clips unless the analyzer was compensated).
 
-&#91;image: Analog Discovery 3, bismuth ferrite pellet, 50 kHz to 25 MHz: capacitance (top) and phase (bottom)\]
+![Analog Discovery 3, bismuth ferrite pellet, 50 kHz to 25 MHz: capacitance (top) and phase (bottom)](/CV/images/bfo-capacitance-50k-25M.png)
 
 But my band is 1 Hz to 1 kHz, and there it behaves very differently:
 
-&#91;image: Analog Discovery 3, bismuth ferrite pellet, 1 Hz to 1 kHz: impedance and series resistance (top) and phase (bottom)\]
+![Analog Discovery 3, bismuth ferrite pellet, 1 Hz to 1 kHz: impedance and series resistance (top) and phase (bottom)](/CV/images/bfo-impedance-1Hz-1kHz.png)
 
 The impedance does not fall as 1/f. Over three decades it only drops by a factor of about 12, and the phase is −20° to −62°, nowhere near −90°. So in my band the pellet is a leaky, lossy source, with much of its impedance plain resistance. The analyzer flags "Resistor too low" below about 8 Hz, so I trust the part above that more. Here is what I read off the plot (rounded):
 
@@ -167,13 +169,13 @@ The pellet also wastes a little energy every cycle. I model that with a small lo
 
 I am not the first to worry about this. The INA121 datasheet shows this exact case in its Figure 3: a crystal or ceramic transducer, with a resistor from each input to ground so the input bias current has a path. My circuit does the same, but with 470 MΩ or 4.7 GΩ instead of the 1 MΩ in the picture, because 1 MΩ would short-circuit a 36 pF pellet at low frequency.
 
-&#91;image: Datasheet Figure 3, top circuit: a crystal or ceramic transducer on an INA121 with a bias resistor from each input to ground\]
+![Datasheet Figure 3, top circuit: a crystal or ceramic transducer on an INA121 with a bias resistor from each input to ground](/CV/images/datasheet-fig3-ceramic-transducer.png)
 
 *From the Burr-Brown / TI INA121 datasheet (SBOS078), Figure 3. © Texas Instruments, shown for reference.*
 
 ## The circuit
 
-&#91;image: LTspice schematic with four blocks: pellet, input network, three op-amp instrumentation amplifier with load, and supplies\]
+![LTspice schematic with four blocks: pellet, input network, three op-amp instrumentation amplifier with load, and supplies](/CV/images/ltspice-schematic.png)
 
 This is my LTspice schematic. It has four blocks:
 
@@ -208,7 +210,7 @@ So for the time simulation I added five noise sources by hand:
 
 The run lasts 6 s and the noise is generated at 50,000 values per second, so it reaches 1 kHz. The test signal is a 500 µV sine at 20 Hz or at 200 Hz. Here is the LTspice plot window of the 200 Hz run:
 
-&#91;image: LTspice plot window of the 200 Hz run, 3.76 to 4.00 s: V(out) above and V(inp) below for the stepped cases, with the SINE source settings 0 V offset, 500 uV amplitude, 200 Hz\]
+![LTspice plot window of the 200 Hz run, 3.76 to 4.00 s: V(out) above and V(inp) below for the stepped cases, with the SINE source settings 0 V offset, 500 uV amplitude, 200 Hz](/CV/images/ltspice-plot-window-200hz.png)
 
 There is a sine on noise, and some cases wander slowly. To look at this properly I export the waveforms and the `.noise` table as text files and analyse them in Python. The rest of this post is that analysis.
 
@@ -223,13 +225,13 @@ The INA121 is far quieter than the AD620: 17 times at 10 Hz with 470 MΩ, and 47
 | 100 Hz | 203 | 101 | 3,130 | 3,130 |
 | 1 kHz | 78 | 76 | 322 | 322 |
 
-&#91;image: Noise referred to the pellet voltage against frequency, INA121 and AD620\]
+![Noise referred to the pellet voltage against frequency, INA121 and AD620](/CV/images/noise-vs-frequency.png)
 
 The noise falls roughly as 1/f up to a few hundred hertz, because the bias resistor noise is divided by the tiny pellet capacitance: the lower the frequency, the bigger the impedance. Near 1 kHz the INA121 flattens at a floor of about 76 nV/√Hz that does not care about the bias resistor. The AD620 gets nothing from the bigger resistor, because its 100 fA current noise is the real problem.
 
 The datasheet agrees about the chip itself. Its noise curve is flat near 20 nV/√Hz above 100 Hz at gain 100 and rises towards low frequencies. That is the voltage noise of the chip alone. The large numbers in my table at 1 to 10 Hz therefore come mostly from the current noise and the bias resistors working on the pellet impedance, not from the chip's voltage noise.
 
-&#91;image: Datasheet noise curve: input-referred voltage noise against frequency for gains 1, 10, 100 and 1000\]
+![Datasheet noise curve: input-referred voltage noise against frequency for gains 1, 10, 100 and 1000](/CV/images/datasheet-noise-curve.png)
 
 *From the Burr-Brown / TI INA121 datasheet (SBOS078), typical performance curves. © Texas Instruments, shown for reference.*
 
@@ -250,7 +252,7 @@ A signal about 3 times larger than these values is clearly visible in a spectrum
 
 This was the check I cared about most. If the noise I added by hand is right, the time simulation must give the same noise as LTspice's own noise analysis. Lines are the noise analysis, dots are the time simulation:
 
-&#91;image: Noise at the pellet against frequency: noise analysis (lines) and time-domain simulation (dots) for AD620 with 470 MΩ, INA121 with 470 MΩ and INA121 with 4.7 GΩ, with the pellet loss noise line and a marker at 500 Hz\]
+![Noise at the pellet against frequency: noise analysis (lines) and time-domain simulation (dots) for AD620 with 470 MΩ, INA121 with 470 MΩ and INA121 with 4.7 GΩ, with the pellet loss noise line and a marker at 500 Hz](/CV/images/noise-analysis-vs-time-simulation.png)
 
 At 500 Hz the picture I wanted to see appears: the INA121 comes down onto the pellet's own noise, and the AD620 stays about 10 times above it.
 
@@ -269,7 +271,7 @@ At 500 Hz the picture I wanted to see appears: the INA121 comes down onto the pe
 
 With a 500 µV input the INA121 output is a clean sine in both runs. The AD620 output carries noise of about 1.3 mV rms, which is 30% of its 4.6 mV sine. Dark lines are 470 MΩ and light lines 4.7 GΩ; the two INA121 curves lie on top of each other.
 
-&#91;image: V(out) from the LTspice runs, five periods from t = 3 s, for INA121 and AD620 with 470 MΩ and 4.7 GΩ bias resistors, 20 Hz and 200 Hz runs\]
+![V(out) from the LTspice runs, five periods from t = 3 s, for INA121 and AD620 with 470 MΩ and 4.7 GΩ bias resistors, 20 Hz and 200 Hz runs](/CV/images/vout-time-traces.png)
 
 | Case | Sine at V(out) (mV peak) | Noise at V(out), 10 to 1000 Hz, simulation (µV rms) | Noise analysis (µV rms) |
 | --- | --- | --- | --- |
@@ -303,13 +305,13 @@ The INA121 gets the amplitude to within 0.4% in every window. The AD620 is withi
 
 **1. A drift at the start of every run.** V(out) starts at −13 mV (INA121, 470 MΩ) to −2.16 V (AD620, 4.7 GΩ) and decays to zero, with a time constant of about 0.4 s at 4.7 GΩ and a few milliseconds at 470 MΩ.
 
-&#91;image: V(out) against time on a log axis, for INA121 and AD620 with 470 MΩ and 4.7 GΩ bias resistors\]
+![V(out) against time on a log axis, for INA121 and AD620 with 470 MΩ and 4.7 GΩ bias resistors](/CV/images/start-up-drift.png)
 
 The cause is a trick of the simulation, not of the amplifier. LTspice starts from a DC operating point. At that moment time is zero and the random generator gives one value, which the solver treats as a constant current. Through the bias resistor that current makes a DC voltage at the input (11 mV for the AD620 at 470 MΩ and 111 mV at 4.7 GΩ, which is the same 24 pA in both). It then discharges through the resistor and the input capacitance. I leave out the first 2.5 s. A fix could be to multiply each noise source by `u(time-1u)`, so that it is zero at the operating point; I have not tested it.
 
 **2. The "random" noise is the same in every run.** LTspice's `white()` is a fixed pseudo-random sequence. All eight cases and both test frequencies use the same numbers, so the 20 Hz and 200 Hz runs have noise power that agrees to 1.00 and lie on top of each other:
 
-&#91;image: Spectrum of the time-domain noise at V(out) for the 20 Hz and 200 Hz runs against the noise analysis, INA121 and AD620, 470 MΩ and 4.7 GΩ bias resistors\]
+![Spectrum of the time-domain noise at V(out) for the 20 Hz and 200 Hz runs against the noise analysis, INA121 and AD620, 470 MΩ and 4.7 GΩ bias resistors](/CV/images/noise-spectrum-20-200hz.png)
 
 Two different parts of one run also share the same fine structure in the spectrum (correlation 0.75 of the wiggles around the smooth curve, where independent noise would give about 0). So each run is a single draw, and a later part of the same run is not a second one.
 
