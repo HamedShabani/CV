@@ -3,11 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Noise density explorer</title>
-<meta name="claude:search" content="An interactive explainer that turns a noise density in nV per root hertz into the voltage you actually read. Move sliders for signal size, noise density and bandwidth and watch a sine wave sink into noise, with the distribution of a single reading beside it. Further cards explain why independent noise sources add as a right triangle, then walk through four steps: describe a sensor, pick an amplifier from a datasheet library or type your own noise numbers, see a circuit with the four noise sources drawn on the input pin, and read which source is loudest. Also known as a noise bandwidth calculator or lock-in noise demo.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<title>Noise Explorer: low-frequency preamps for high-impedance sensors</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Interactive guide to noise in low-frequency preamps for high-impedance sensors.">
 <style>
 /* layout idea: one calm column, a plot card on top, a small "add the sources" card below */
 :root{
@@ -15,7 +13,7 @@
   --canvas:#e9f0fb; --grid:#c9d4e6; --read:#6a4cc0; --sig:#12945f; --band:#e9b824;
   --good:#12945f; --mid:#b07a00; --bad:#b4423a;
   --c1:#0f87a3; --c2:#d1662b; --c3:#7d54c8; --c4:#c23e78;
-  --fd:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --fm:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --fd:system-ui,-apple-system,"Segoe UI",sans-serif; --fm:ui-monospace,Menlo,Consolas,monospace;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
@@ -89,6 +87,8 @@ footer a{color:var(--read)}
 .goal{border-left:3px solid var(--read);padding-left:12px}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:baseline}
 #two{display:block;width:100%;height:300px;border-radius:10px}
+#lowf{display:block;width:100%;height:500px;border-radius:10px}
+@media (max-width:560px){#lowf{height:560px}}
 h3{font-size:1rem;margin:18px 0 2px;font-weight:600}
 .presetnote{min-height:2.9em;margin:0 0 14px;color:var(--muted);font-size:.92rem;max-width:68ch}
 button.chip[aria-pressed="true"]{border-color:var(--read);background:var(--canvas)}
@@ -118,7 +118,8 @@ fieldset.stage legend{font-weight:500;padding:0;margin-bottom:4px;font-size:.92r
 fieldset.stage label{display:flex;gap:8px;align-items:center;cursor:pointer}
 .twocol{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:start}
 @media (max-width:820px){.twocol{grid-template-columns:1fr}.amprow{grid-template-columns:1fr}}
-#circ{overflow-x:auto}
+.twocol>*{min-width:0}
+#circ{overflow-x:auto;max-width:100%}
 #circ svg{min-width:540px}
 #pin{display:block;width:100%;height:360px;border-radius:10px}
 .key{list-style:none;margin:10px 0 0;padding:0;font-size:.86rem;color:var(--muted);display:grid;gap:6px}
@@ -134,13 +135,64 @@ table.cmp .cb div{height:100%;background:var(--grid);border-radius:5px}
 table.cmp tr.sel td{font-weight:600;background:var(--canvas)}
 table.cmp tr.sel .cb div{background:var(--read)}
 table.cmp small{color:var(--muted);font-weight:400}
+.eyebrow{font:600 .74rem var(--fd);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:0 0 4px}
+.grp{font-weight:600;font-size:.98rem;margin:26px 0 2px}
+.grpnote{color:var(--muted);font-size:.9rem;margin:0 0 8px;max-width:68ch}
+.srcgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media (max-width:640px){.srcgrid{grid-template-columns:1fr}}
+.nsrc{display:block;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:.88rem;line-height:1.45}
+.nsrc b{display:flex;align-items:center;gap:8px;font-size:.93rem;margin-bottom:3px}
+.nsrc .num{width:22px;height:22px;font-size:.74rem;margin-right:0}
+.nsrc .fix{color:var(--muted);display:block;margin-top:4px}
+.nsrc.out{border-style:dashed}
+.nsrc.out b::before{content:"";width:22px;height:22px;border-radius:50%;border:1.5px dashed var(--muted);flex:none;box-sizing:border-box}
+.roadmap{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.roadmap li{display:flex;gap:10px;align-items:baseline;font-size:.93rem}
+.roadmap .tag{font:600 .74rem var(--fd);letter-spacing:.05em;text-transform:uppercase;color:var(--read);flex:none;width:52px}
 </style>
 
 <div class="wrap">
-  <h1>From noise density to the voltage you read</h1>
-  <p class="lede">Every noise spec is a density, in nV/√Hz. A meter never shows a density. It shows a voltage. Move the knobs and see what the density turns into.</p>
+  <p style="margin:0 0 14px;font-size:.9rem"><a href="/CV/recent-projects/">&larr; Back to my site</a></p>
+  <h1>Noise in low-frequency preamps for high-impedance sensors</h1>
+  <p class="lede">A short recap of where noise comes from when you read a small signal from a high-impedance sensor, and four small tools that show which source matters and how to choose the amplifier. No heavy maths: move the knobs and watch.</p>
+
+  <section class="card prose" aria-labelledby="h-recap">
+    <p class="eyebrow">Recap</p>
+    <h2 id="h-recap" style="margin-bottom:10px">Why noise is the problem when the signal is small</h2>
+    <p>A voltmeter does not care how small a signal is. A preamplifier does. When your signal is a few microvolts, every tiny random voltage in the circuit is the same size as the thing you want to measure. With a big signal you never notice noise. With a small one, noise decides what you can see.</p>
+    <p>The good news: most of this noise can be <b>predicted on paper</b>, before you build anything. Each source has a size you can look up or calculate. This page walks you through that, and at the end you can test your own sensor and your own amplifier.</p>
+
+    <p class="grp">The noise sources, in two groups</p>
+    <p class="grpnote"><b>Group A</b> is made inside the sensor and the electronics. It is always there and you cannot screen it away, you can only choose parts that keep it low. <b>This page is about Group A.</b> The numbered badges are the same ones you will see later in the circuit.</p>
+    <div class="srcgrid">
+      <div class="nsrc"><b><span class="num" style="background:var(--c1)">1</span>Sensor loss (heat noise)</b>Every real sensor has some loss, and a lossy part acts like a resistor. Any resistor hisses because it is warm: e = √(4kT·R). One megohm already gives about 129 nV/√Hz.<span class="fix">Cure: none. It is the floor. Cool it or use a better sensor.</span></div>
+      <div class="nsrc"><b><span class="num" style="background:var(--c2)">2</span>Bias resistors (heat noise)</b>The amplifier input needs a path to a fixed voltage. That path is a very large resistor, and it hisses too. Its noise current flows through the sensor and turns into a voltage.<span class="fix">Cure: make R large, so its noise current is small.</span></div>
+      <div class="nsrc"><b><span class="num" style="background:var(--c3)">3</span>Amplifier voltage noise</b>A tiny noisy battery in series with the input, quoted as en in nV/√Hz. It also rises toward low frequency (called 1/f or flicker noise). Example: 20 nV/√Hz at 1 kHz but 30 at 10 Hz for the INA121, and 16 against 80 for the ADA4530-1.<span class="fix">Cure: pick a low-en amplifier. Check the value at <em>your</em> frequency.</span></div>
+      <div class="nsrc"><b><span class="num" style="background:var(--c4)">4</span>Amplifier current noise</b>Random current pulses at the input, quoted as in in fA/√Hz or pA/√Hz (shot noise of the input current). Times the sensor impedance, it becomes voltage. Bipolar inputs (AD620, INA128) have far more of it than FET inputs (INA121, INA116).<span class="fix">Cure: FET or very-low-bias-current input when the sensor impedance is high.</span></div>
+    </div>
+
+    <p class="grpnote" style="margin-top:14px"><b>Group B</b> comes from outside and adds to Group A. It depends on your cables, layout and room, not on the datasheet. It is not modelled on this page. It is the topic of the next part of the series.</p>
+    <div class="srcgrid">
+      <div class="nsrc out"><b>Capacitive pickup</b>The electric field of the mains (50 Hz) couples into the high-impedance node through stray capacitance.<span class="fix">Cure: shield, short leads, guard.</span></div>
+      <div class="nsrc out"><b>Inductive pickup</b>A changing magnetic field induces a voltage in any loop made by your wires.<span class="fix">Cure: small loop area, twisted pair, away from transformers.</span></div>
+      <div class="nsrc out"><b>Radiated pickup</b>Radio, switching supplies and motors. The amplifier can rectify them into a slow offset or hum.<span class="fix">Cure: metal box, input filter, clean supply.</span></div>
+      <div class="nsrc out"><b>Cables, leakage, ground loops</b>Moving a cable makes charge. A dirty board leaks current into a 100 MΩ node. Two ground paths make a loop.<span class="fix">Cure: low-noise cable, clean board with guard ring, one ground point.</span></div>
+    </div>
+
+    <p class="grp">How to use this page</p>
+    <p class="grpnote">One idea per part. Each builds on the one before.</p>
+    <ol class="roadmap">
+      <li><span class="tag">Part 1</span><span><b>Density to reading.</b> What nV/√Hz means as a voltage on a meter.</span></li>
+      <li><span class="tag">Part 2</span><span><b>Why add sources.</b> What you are trying to achieve and where you meet it.</span></li>
+      <li><span class="tag">Part 3</span><span><b>How sources add.</b> Noise adds as power, not as voltage.</span></li>
+      <li><span class="tag">Part 4</span><span><b>Why low frequency is hard.</b> Sensor impedance, the bias resistor and 1/f noise, all against frequency.</span></li>
+      <li><span class="tag">Part 5</span><span><b>Your own circuit.</b> Describe the sensor, pick the amplifier, see all four sources at the input pin.</span></li>
+    </ol>
+    <p style="margin-top:16px"><b>Quick rule for choosing parts.</b> Divide the amplifier's voltage noise by its current noise: en / in. That is the source impedance where the two cause equal noise. If your sensor's impedance is far above it, current noise rules, so choose a FET input. If it is far below, voltage noise rules, so choose a low-en part. Example: the AD620 gives 9 nV / 100 fA = 90 kΩ, so a 9 MΩ sensor is far above it. The INA121 gives 20 nV / 1 fA = 20 MΩ, so the same sensor sits near it and the amplifier is no longer the problem.</p>
+  </section>
 
   <section class="card" aria-labelledby="h-plot">
+    <p class="eyebrow">Part 1</p>
     <h2 id="h-plot">One reading, three knobs</h2>
     <p class="sub">A small sine wave sits in white noise. The noise you get depends on the density and on how wide a band you let in.</p>
 
@@ -186,6 +238,7 @@ table.cmp small{color:var(--muted);font-weight:400}
   </section>
 
   <section class="card prose" aria-labelledby="h-why">
+    <p class="eyebrow">Part 2</p>
     <h2 id="h-why">Why bother adding noise sources?</h2>
     <p>Every sensor makes a little noise of its own. A resistor, a piezo film and a ceramic pellet all hiss a bit, just because they are warm. You cannot switch this off. It is the floor of your measurement.</p>
     <p>Then you add electronics to read the sensor: an amplifier, bias resistors, wires. Each of them adds noise on top. If the electronics are quiet, you read the sensor's own noise and nothing else. If they are loud, they hide it.</p>
@@ -194,6 +247,7 @@ table.cmp small{color:var(--muted);font-weight:400}
   </section>
 
   <section class="card" aria-labelledby="h-two">
+    <p class="eyebrow">Part 3</p>
     <h2 id="h-two">Noise does not add like money</h2>
     <p class="sub">Say two noise sources each make 100 nV. You might expect 200 nV in total. You get 141 nV. Noise is random and the two sources are independent: sometimes they push the same way and sometimes against each other, so they partly cancel. What adds up is their power, which is the square of the voltage. That is exactly the rule for the sides of a right triangle.</p>
 
@@ -209,9 +263,35 @@ table.cmp small{color:var(--muted);font-weight:400}
     <p class="verdict" id="twoText"></p>
   </section>
 
+  <section class="card" aria-labelledby="h-low">
+    <p class="eyebrow">Part 4</p>
+    <h2 id="h-low">Why low frequency is hard</h2>
+    <p class="sub">Three things get worse together when you go down in frequency. The sensor impedance rises, the bias resistor starts to shunt the signal, and the amplifier gets noisier. Move the sliders and watch all three at once.</p>
+
+    <div class="controls">
+      <div class="ctl"><label for="lC"><span><span class="dot" style="background:var(--c1)"></span>Sensor capacitance C</span><output id="oLC"></output></label><input id="lC" type="range" min="0" max="1000" step="1" value="500"></div>
+      <div class="ctl"><label for="lR"><span><span class="dot" style="background:var(--c2)"></span>Bias resistor R</span><output id="oLR"></output></label><input id="lR" type="range" min="0" max="1000" step="1" value="500"></div>
+      <div class="ctl"><label for="lF"><span><span class="dot" style="background:var(--read)"></span>Your frequency</span><output id="oLF"></output></label><input id="lF" type="range" min="0" max="1000" step="1" value="250"></div>
+    </div>
+    <p class="real"><b>In real life:</b> C is the sensor, R is the resistor that holds the amplifier input at a fixed voltage. The vertical line is the frequency you measure at. The sensor is a capacitor with a loss tangent of 0.035, like the PVDF film.</p>
+
+    <canvas id="lowf" role="img" aria-label="Three stacked plots against frequency: sensor impedance, signal reaching the amplifier, and amplifier voltage noise"></canvas>
+    <p class="fine" style="margin-top:8px">Top: the sensor impedance, and the bias resistor as a dashed line. Where they cross, the signal is down by about 30 % (3 dB). Middle: how much of the signal reaches the amplifier. Bottom: the voltage noise of an INA121-like amplifier, fitted to its datasheet values of 30, 21 and 20 nV/√Hz at 10 Hz, 100 Hz and 1 kHz.</p>
+
+    <div class="tiles" style="margin-top:12px">
+      <div class="tile"><div class="k">Sensor impedance at your frequency</div><div class="v" id="lZ"></div></div>
+      <div class="tile"><div class="k">Signal that reaches the amplifier</div><div class="v" id="lS"></div></div>
+      <div class="tile"><div class="k">High-pass corner (signal down by 3 dB)</div><div class="v" id="lFc"></div></div>
+      <div class="tile"><div class="k">Amplifier voltage noise</div><div class="v" id="lEn"></div></div>
+    </div>
+    <p class="verdict" id="lowText"></p>
+    <p class="fine">A fourth cost is time. The narrower the noise bandwidth you use, the longer the lock-in needs to settle: about a second or more for a 1 Hz band. And at low frequency the slow disturbances (mains hum, temperature drift, a moving cable, leakage on the board) sit right in your band.</p>
+  </section>
+
   <section class="card" aria-labelledby="h-four">
+    <p class="eyebrow">Part 5</p>
     <h2 id="h-four">Your own circuit: who is the loudest?</h2>
-    <p class="sub">Four steps: describe the sensor, pick an amplifier, see where the noise comes from, read the result. Every number you set has a note on what it means in real life.</p>
+    <p class="sub">Four steps: describe the sensor, pick an amplifier, see where the noise comes from, read the result. The four sources are the badges 1 to 4 from the recap above. Every number you set has a note on what it means in real life.</p>
 
     <div class="step">
       <h3><span class="num">1</span>Describe your sensor</h3>
@@ -694,13 +774,74 @@ sel.addEventListener('change',update);
 document.querySelectorAll('input[name="stage"]').forEach(function(r){r.addEventListener('change',update);});
 function init3(){$('sR').value=ilg(1e6,1e10,470e6);$('sB3').value=ilg(1,1000,100);OV.R=470e6;OV.B=100;setSens(0);}
 
+
+/* ---------- part 4: low frequency ---------- */
+var cvL=$('lowf'), gL=cvL.getContext('2d'), WL=0, HL=0;
+var LOW={C:37e-12,R:470e6,f:10}, LD=0.035;
+function lowFrac(C,R,f){var X=1/(2*Math.PI*f*C),Rs=LD*X,a=1+Rs/R,b=X/R;return 1/Math.sqrt(a*a+b*b);}
+function lowZ(C,f){var X=1/(2*Math.PI*f*C);return X*Math.sqrt(1+LD*LD);}
+function lowEn(f){return 20*Math.sqrt(1+12.5/f);}
+function lowCorner(C,R){var lo=1e-3,hi=1e7,i,m;for(i=0;i<80;i++){m=Math.sqrt(lo*hi);if(lowFrac(C,R,m)<0.7071)lo=m;else hi=m;}return Math.sqrt(lo*hi);}
+function readLow(){
+  LOW.C=pick2('C',lg(1,1e5,+$('lC').value)*1e-12);LOW.R=pick2('R',lg(1e6,1e10,+$('lR').value));LOW.f=pick2('f',lg(1,1e4,+$('lF').value));
+}
+var LOV={C:37e-12,R:470e6,f:10};
+function pick2(k,v){return LOV[k]!==undefined?LOV[k]:v;}
+["lC","lR","lF"].forEach(function(id){var k={lC:'C',lR:'R',lF:'f'}[id];$(id).addEventListener('input',function(){delete LOV[k];updLow();});});
+function updLow(){
+  readLow();var C=LOW.C,R=LOW.R,f=LOW.f;
+  $('oLC').textContent=fC(C*1e12);$('oLR').textContent=fR(R);$('oLF').textContent=fF(f);
+  var Z=lowZ(C,f),fr=lowFrac(C,R,f),fc=lowCorner(C,R),fc10=lowCorner(C,R*10),en=lowEn(f);
+  $('lZ').textContent=fR(Z);$('lS').textContent=sig2(100*fr)+" %";$('lFc').textContent=fF(fc);$('lEn').textContent=sig2(en)+" nV/√Hz";
+  var t="At "+fF(f)+" your sensor looks like "+fR(Z)+". Against a "+fR(R)+" bias resistor, "+sig2(100*fr)+" % of the signal reaches the amplifier. ";
+  if(f<fc)t+="You are below the corner at "+fF(fc)+", so the signal is already dropping. ";else if(fr<0.9)t+="You are just above the corner at "+fF(fc)+", so you still lose part of the signal. ";else t+="You are well above the corner at "+fF(fc)+", so the resistor takes little. ";
+  t+="A resistor ten times larger would move the corner to "+fF(fc10)+", at the price of ten times more voltage from the bias current and more sensitivity to leakage on the board.";
+  $('lowText').textContent=t;
+  drawLow();
+}
+function fitLow(){var d=Math.min(window.devicePixelRatio||1,2);WL=cvL.clientWidth;HL=cvL.clientHeight;cvL.width=Math.round(WL*d);cvL.height=Math.round(HL*d);gL.setTransform(d,0,0,d,0,0);drawLow();}
+function drawLow(){
+  if(!WL)return;var g=gL,ink=css('--ink'),mu=css('--muted'),grid=css('--grid'),bg=css('--canvas'),fd=css('--fd');
+  g.clearRect(0,0,WL,HL);g.fillStyle=bg;g.fillRect(0,0,WL,HL);
+  var L=64,Rm=14,T=8,B=26,gap=16,ph=(HL-T-B-2*gap)/3,pw=WL-L-Rm;
+  var X=function(f){return L+pw*Math.log10(f)/4;};
+  var C=LOW.C,R=LOW.R,f=LOW.f;
+  var panels=[
+    {y0:T,lo:2,hi:12,fn:function(ff){return Math.log10(lowZ(C,ff));},col:css('--c1'),ticks:[[3,"1 kΩ"],[6,"1 MΩ"],[9,"1 GΩ"],[12,"1 TΩ"]],title:"Sensor impedance |Z|"},
+    {y0:T+ph+gap,lo:0,hi:1,fn:function(ff){return lowFrac(C,R,ff);},col:css('--read'),ticks:[[0,"0"],[0.5,"50 %"],[1,"100 %"]],title:"Signal reaching the amplifier"},
+    {y0:T+2*(ph+gap),lo:0,hi:80,fn:lowEn,col:css('--c3'),ticks:[[0,"0"],[40,"40"],[80,"80 nV"]],title:"Amplifier voltage noise"}
+  ];
+  panels.forEach(function(P,pi){
+    var Y=function(v){return P.y0+ph*(1-(v-P.lo)/(P.hi-P.lo));};
+    g.save();g.beginPath();g.rect(L,P.y0,pw,ph);g.clip();
+    g.strokeStyle=grid;g.lineWidth=1;
+    P.ticks.forEach(function(t){g.beginPath();g.moveTo(L,Y(t[0]));g.lineTo(L+pw,Y(t[0]));g.stroke();});
+    [1,10,100,1000,10000].forEach(function(ff){g.beginPath();g.moveTo(X(ff),P.y0);g.lineTo(X(ff),P.y0+ph);g.stroke();});
+    if(pi===0){g.setLineDash([6,4]);g.strokeStyle=css('--c2');g.lineWidth=2;g.beginPath();g.moveTo(L,Y(Math.log10(R)));g.lineTo(L+pw,Y(Math.log10(R)));g.stroke();g.setLineDash([]);}
+    if(pi===1){g.setLineDash([3,4]);g.strokeStyle=mu;g.lineWidth=1;g.beginPath();g.moveTo(L,Y(0.7071));g.lineTo(L+pw,Y(0.7071));g.stroke();g.setLineDash([]);}
+    g.strokeStyle=P.col;g.lineWidth=2.4;g.beginPath();
+    for(var i=0;i<=240;i++){var ff=Math.pow(10,4*i/240),yy=Y(P.fn(ff));if(i)g.lineTo(X(ff),yy);else g.moveTo(X(ff),yy);}
+    g.stroke();g.restore();
+    g.strokeStyle=mu;g.lineWidth=1;g.strokeRect(L+.5,P.y0+.5,pw-1,ph-1);
+    g.font="500 11px "+fd;g.fillStyle=mu;g.textAlign="right";g.textBaseline="middle";
+    P.ticks.forEach(function(t){var yy=Y(t[0]);if(yy>=P.y0-2&&yy<=P.y0+ph+2)g.fillText(t[1],L-6,Math.min(Math.max(yy,P.y0+6),P.y0+ph-6));});
+    g.font="600 11.5px "+fd;g.fillStyle=ink;g.textAlign="right";g.textBaseline="top";
+    g.fillText(P.title,L+pw-8,pi===1?P.y0+ph-18:P.y0+6);
+    if(pi===0){g.fillStyle=css('--c2');g.textAlign="left";g.font="600 11px "+fd;var ry=Y(Math.log10(R));g.fillText("bias resistor R",L+8,ry>P.y0+ph-20?ry-16:ry+4);}
+    var v=P.fn(f);g.fillStyle=P.col;g.beginPath();g.arc(X(f),Math.min(Math.max(Y(v),P.y0+3),P.y0+ph-3),5,0,6.2832);g.fill();
+  });
+  g.strokeStyle=css('--read');g.lineWidth=1.5;g.globalAlpha=.8;g.beginPath();g.moveTo(X(f),T);g.lineTo(X(f),HL-B);g.stroke();g.globalAlpha=1;
+  g.font="500 11px "+fd;g.fillStyle=mu;g.textAlign="center";g.textBaseline="top";
+  [[1,"1 Hz"],[10,"10 Hz"],[100,"100 Hz"],[1000,"1 kHz"],[10000,"10 kHz"]].forEach(function(t){g.fillText(t[1],Math.min(Math.max(X(t[0]),L+14),WL-22),HL-B+6);});
+}
+
 /* ---------- start ---------- */
-window.addEventListener('resize',function(){fit();fit2();fit3();});
-if(window.ResizeObserver){new ResizeObserver(fit).observe(cv);new ResizeObserver(fit2).observe(cv2);new ResizeObserver(fit3).observe(cv3);}
-if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');if(mq.addEventListener)mq.addEventListener('change',function(){draw();draw2();draw3();});}
-new MutationObserver(function(){draw();draw2();draw3();}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-if(document.fonts&&document.fonts.ready){document.fonts.ready.then(function(){draw();draw2();draw3();});}
-init3();fit();fit2();fit3();
+window.addEventListener('resize',function(){fit();fit2();fit3();fitLow();});
+if(window.ResizeObserver){new ResizeObserver(fit).observe(cv);new ResizeObserver(fit2).observe(cv2);new ResizeObserver(fit3).observe(cv3);new ResizeObserver(fitLow).observe(cvL);}
+if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');if(mq.addEventListener)mq.addEventListener('change',function(){draw();draw2();draw3();drawLow();});}
+new MutationObserver(function(){draw();draw2();draw3();drawLow();}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+if(document.fonts&&document.fonts.ready){document.fonts.ready.then(function(){draw();draw2();draw3();drawLow();});}
+init3();$('lC').value=ilg(1,1e5,37);$('lR').value=ilg(1e6,1e10,470e6);$('lF').value=ilg(1,1e4,10);fit();fit2();fit3();updLow();fitLow();
 })();
 </script>
 </body>
