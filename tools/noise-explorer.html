@@ -152,7 +152,7 @@ table.cmp small{color:var(--muted);font-weight:400}
 </style>
 
 <div class="wrap">
-  <p style="margin:0 0 14px;font-size:.9rem"><a href="/CV/recent-projects/">&larr; Back to my site</a></p>
+  <p id="backlink" style="margin:0 0 14px;font-size:.9rem"><a href="/CV/noise-explorer/">&larr; Back to the Noise Blog page</a></p>
   <h1>Noise in low-frequency preamps for high-impedance sensors</h1>
   <p class="lede">A short recap of where noise comes from when you read a small signal from a high-impedance sensor, and four small tools that show which source matters and how to choose the amplifier. No heavy maths: move the knobs and watch.</p>
 
@@ -841,6 +841,15 @@ if(window.ResizeObserver){new ResizeObserver(fit).observe(cv);new ResizeObserver
 if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');if(mq.addEventListener)mq.addEventListener('change',function(){draw();draw2();draw3();drawLow();});}
 new MutationObserver(function(){draw();draw2();draw3();drawLow();}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 if(document.fonts&&document.fonts.ready){document.fonts.ready.then(function(){draw();draw2();draw3();drawLow();});}
+
+/* when shown inside the site page, hide the back link and tell the page how tall this document is */
+if(window.parent!==window){
+  var bl=document.getElementById('backlink');if(bl)bl.style.display='none';
+  document.documentElement.style.background='transparent';document.body.style.background='transparent';
+  var postH=function(){parent.postMessage({noiseExplorerHeight:document.documentElement.scrollHeight},'*');};
+  if(window.ResizeObserver)new ResizeObserver(postH).observe(document.body);
+  window.addEventListener('load',postH);setTimeout(postH,500);
+}
 init3();$('lC').value=ilg(1,1e5,37);$('lR').value=ilg(1e6,1e10,470e6);$('lF').value=ilg(1,1e4,10);fit();fit2();fit3();updLow();fitLow();
 })();
 </script>
