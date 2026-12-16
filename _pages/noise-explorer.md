@@ -9,5 +9,7 @@ Noise decides what you can measure when the signal is tiny. This page is a short
 
 It goes with my write-up [A low-noise preamp for high-impedance transducers](/CV/low-noise-preamp-for-high-impedance-transducers/). You can also [open the tool on its own page](/CV/tools/noise-explorer.html).
 
+<div markdown="0">
 <iframe id="noise-frame" src="/CV/tools/noise-explorer.html" title="Noise Explorer" style="width:100%;height:3400px;border:0;display:block" loading="lazy"></iframe>
 <script>window.addEventListener('message',function(e){if(e.origin===location.origin&&e.data&&e.data.noiseExplorerHeight){document.getElementById('noise-frame').style.height=(e.data.noiseExplorerHeight+10)+'px';}});</script>
+</div>
