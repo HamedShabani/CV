@@ -7,6 +7,13 @@ author_profile: true
 
 I work at the Biointerfaces Laboratory, where we make magnetoelectric materials. These are materials that turn a magnetic field into an electric signal, and they could one day be used to stimulate cells without wires. My job is mostly the engineering around them, the measurement electronics, the coils and the software that tie the experiments together. This page collects what I am working on.
 
+**Start here**
+
+- [A low-noise preamp for high-impedance transducers](/CV//low-noise-preamp-for-high-impedance-transducers/): how I chose and simulated a preamp for a ceramic pellet, a very high-impedance source.
+- [Noise in low-frequency preamps for high-impedance sensors](/CV/tools/noise-explorer.html): an interactive guide to where noise comes from and how to pick an amplifier for your sensor.
+
+The sections below cover the measurement setup, coils, nanoparticle simulations and the microscope sync tool.
+
 ## Measuring how well a material responds
 
 Whenever the lab makes a new material, we want to know how much voltage it gives for a given magnetic field. For that I look after a lock-in measurement setup. A computer and the lock-in board generate a reference signal, an amplifier drives it through a pair of Helmholtz coils, and the sample sits in the field between them. Its tiny response goes through a preamp back into the lock-in, which pulls it out of the noise and sends it to the computer.
