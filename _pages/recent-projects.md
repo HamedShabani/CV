@@ -10,7 +10,7 @@ I work at the Biointerfaces Laboratory, where we make magnetoelectric materials.
 **Start here**
 
 - [A low-noise preamp for high-impedance transducers](/CV//low-noise-preamp-for-high-impedance-transducers/): how I chose and simulated a preamp for a ceramic pellet, a very high-impedance source.
-- [Noise in low-frequency preamps for high-impedance sensors](/CV/tools/noise-explorer.html): an interactive guide to where noise comes from and how to pick an amplifier for your sensor.
+- [Noise in low-frequency preamps for high-impedance sensors](/CV/noise-explorer/): an interactive guide to where noise comes from and how to pick an amplifier for your sensor.
 
 The sections below cover the measurement setup, coils, nanoparticle simulations and the microscope sync tool.
 
