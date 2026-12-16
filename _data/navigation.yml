@@ -30,8 +30,12 @@ main:
   - title: "Preamp Blog"
     url: /low-noise-preamp-for-high-impedance-transducers/
 
+   
+  - title: "Noise Blog"
+    url: /noise-explorer/
+
+
       - title: "Noise Explorer"
     url: /tools/noise-explorer.html
-
   #- title: "Guide"
   #  url: /markdown/
