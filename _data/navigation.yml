@@ -32,5 +32,9 @@ main:
 
   - title: "Noise Blog"
     url: /noise-explorer/
+
+  - title: "Hum Blog"
+    url: /external-noise-for-high-impedance-transducers/
+
   #- title: "Guide"
   #  url: /markdown/
