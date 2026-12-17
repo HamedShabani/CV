@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hum Explorer: where outside noise enters a preamp for a high-impedance sensor</title>
+<meta name="description" content="Interactive guide: see mains hum and a tiny sensor signal at every pin of an instrumentation amplifier, and play with the matching of the two inputs.">
+<style>
+:root{
+  --bg:#f2f5fa; --panel:#ffffff; --ink:#1a2232; --muted:#586377; --line:#d8e0ec;
+  --canvas:#e9f0fb; --grid:#c9d4e6; --read:#6a4cc0; --sig:#12945f; --band:#e9b824;
+  --good:#12945f; --mid:#b07a00; --bad:#b4423a;
+  --ec:#d1662b; --mg:#7d54c8; --sg:#12945f; --nz:#7a869b;
+  --fd:system-ui,-apple-system,"Segoe UI",sans-serif; --fm:ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e131c; --panel:#161d2a; --ink:#e6ebf4; --muted:#98a4ba; --line:#28334a;
+  --canvas:#101a2b; --grid:#27344d; --read:#a58cff; --sig:#3ddc97; --band:#e2b93b;
+  --good:#3ddc97; --mid:#e2b93b; --bad:#ff7d72;
+  --ec:#ff9a5c; --mg:#b69cff; --sg:#3ddc97; --nz:#98a4ba; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#0e131c; --panel:#161d2a; --ink:#e6ebf4; --muted:#98a4ba; --line:#28334a;
+  --canvas:#101a2b; --grid:#27344d; --read:#a58cff; --sig:#3ddc97; --band:#e2b93b;
+  --good:#3ddc97; --mid:#e2b93b; --bad:#ff7d72;
+  --ec:#ff9a5c; --mg:#b69cff; --sg:#3ddc97; --nz:#98a4ba; color-scheme:dark;}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--fd)}
+.wrap{max-width:940px;margin:0 auto;padding:28px 16px 56px}
+h1{font-size:clamp(1.6rem,4.2vw,2.25rem);line-height:1.15;margin:0 0 10px;font-weight:600;text-wrap:balance}
+h2{font-size:1.15rem;line-height:1.25;margin:0 0 4px;font-weight:600}
+.lede{color:var(--muted);max-width:66ch;margin:0 0 22px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin:0 0 20px}
+.sub{color:var(--muted);margin:0 0 14px;max-width:70ch;font-size:.95rem}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px 24px;margin:0 0 14px}
+.ctl label{display:flex;justify-content:space-between;gap:8px;font-weight:500;font-size:.92rem;margin-bottom:2px}
+.ctl output{font-family:var(--fm);font-size:.88rem;color:var(--read);white-space:nowrap}
+.ctl input[type=range]{width:100%;accent-color:var(--read);margin:0;height:28px}
+.ctl .hint{color:var(--muted);font-size:.8rem;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+.chips .lab{color:var(--muted);font-size:.88rem;margin-right:2px}
+button.chip{font:500 .85rem var(--fd);color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:999px;padding:5px 12px;cursor:pointer}
+button.chip:hover{border-color:var(--read)}
+button.chip[aria-pressed="true"]{border-color:var(--read);background:var(--canvas)}
+button.chip:focus-visible,input:focus-visible{outline:2px solid var(--read);outline-offset:2px}
+.checks{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 12px;font-size:.9rem}
+.checks label{display:flex;align-items:center;gap:7px;cursor:pointer}
+.checks i{display:inline-block;width:18px;height:0;border-top:3px solid;border-radius:2px}
+#circ{overflow-x:auto;max-width:100%}
+#circ svg{min-width:560px;display:block;width:100%;height:auto}
+#pin{display:block;width:100%;height:480px;border-radius:10px}
+.play{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
+.play .scope{min-width:0;align-self:stretch}.play .sticky{position:sticky;top:8px}
+#pin{height:440px}
+.play .checks{margin:0 0 12px}
+.try{border:1px solid var(--line);border-radius:10px;padding:6px 12px;margin:0 0 12px;font-size:.9rem}
+.try summary{cursor:pointer;font-weight:600}
+.try ol{margin:6px 0 4px;padding-left:20px;color:var(--muted)}
+.try li{margin:3px 0}.try b{color:var(--ink);font-weight:600}
+.bigwrap{overflow-x:auto;margin:0 0 12px}
+#bigc{display:block;width:100%;min-width:640px;border-radius:10px}
+.bigctl .controls{grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px 22px}
+.bigctl .live{max-width:760px}
+.live{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 8px}
+.live>div{border:1px solid var(--line);border-radius:10px;padding:5px 9px;min-width:0}
+.live .k{font-size:.74rem;color:var(--muted)}
+.live .v{font-family:var(--fm);font-size:.95rem;font-variant-numeric:tabular-nums}
+.live .lv-v,.live .lv-n{grid-column:1/-1;margin:0;font-size:.84rem;color:var(--muted)}
+.live .lv-n{color:var(--ink)}
+.live .pill{margin:0 4px 0 0}
+.play .ctrls{min-width:0}
+.play .controls{grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px 16px}
+.play .ctl .hint{font-size:.76rem;line-height:1.35}
+@media (max-width:480px){.play{display:flex;flex-direction:column;gap:8px}.play .scope{order:-1;position:sticky;top:0;z-index:5;background:var(--panel);padding-bottom:6px;align-self:auto}.play .sticky{position:static}#pin{height:250px}.play #scalechips{display:none}}
+.presetnote{min-height:2.9em;margin:0 0 14px;color:var(--muted);font-size:.92rem;max-width:70ch}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:0 0 12px}
+.tile{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.tile .k{font-size:.8rem;color:var(--muted)}
+.tile .v{font-family:var(--fm);font-size:1.25rem;margin-top:2px;font-variant-numeric:tabular-nums}
+.tile .s{font-size:.8rem;color:var(--muted);margin-top:2px}
+.pill{display:inline-block;font-size:.8rem;font-weight:600;border-radius:999px;padding:2px 10px;margin-top:4px;border:1.5px solid currentColor}
+.pill.good{color:var(--good)}.pill.mid{color:var(--mid)}.pill.bad{color:var(--bad)}
+.cmpwrap{overflow-x:auto}
+table.cmp{border-collapse:collapse;width:100%;font-size:.88rem;min-width:560px}
+table.cmp th{text-align:left;font-weight:500;color:var(--muted);padding:6px 8px;border-bottom:1px solid var(--line)}
+table.cmp td{padding:7px 8px;border-bottom:1px solid var(--line)}
+table.cmp td.num2{font-family:var(--fm);white-space:nowrap}
+table.cmp .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}
+.verdict{margin:12px 0 0;font-size:.95rem;max-width:72ch}
+.fine{color:var(--muted);font-size:.85rem;margin:14px 0 0;max-width:75ch}
+.key{list-style:none;margin:10px 0 0;padding:0;font-size:.86rem;color:var(--muted);display:grid;gap:6px;max-width:75ch}
+.key b{color:var(--ink);font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Hum Explorer</h1>
+<p class="lede">Outside noise is not random hiss. It is a tone, mostly mains hum, that gets into a high-impedance sensor through the air. Here you can see that tone, and your tiny sensor signal, at every pin of an instrumentation amplifier, and play with what makes the hum go away or not. The circuit is the one from my LTspice model; this page recomputes it live.</p>
+
+<section class="card" aria-labelledby="h-circ">
+<h2 id="h-circ">1. Where the hum gets in</h2>
+<p class="sub">Three things reach the preamp. The pellet's own <b style="color:var(--sg)">signal</b> (green). <b style="color:var(--mg)">Magnetic hum</b> (purple): a mains field through the sensor loop induces a small voltage, like a one-turn coil. <b style="color:var(--ec)">Electric hum</b> (orange): the mains wire is a tiny capacitor away from the input and pushes a current into it. The in-amp subtracts its two inputs, so the electric hum cancels only if it arrives on both inputs by the same amount. That "sameness" is <b>kb</b>.</p>
+<div id="circ"></div>
+</section>
+
+<section class="card" aria-labelledby="h-par">
+<h2 id="h-par">2. Play with it, and watch every pin (40 ms, two hum cycles)</h2>
+<div class="play">
+<div class="ctrls">
+<div class="checks" id="srcs"></div>
+<details class="try" open><summary>Try this</summary><ol>
+<li>Press <b>Floating pellet</b>. The big hum is on every pin and the signal is lost.</li>
+<li>Slide <b>Matching kb</b> to the right. The hum falls at <i>out</i>, but stays at U1 and U2.</li>
+<li>Press <b>Zoom to the signal</b> to see the signal and the noise.</li>
+<li>Set <b>Signal frequency</b> to 50 Hz. Now no filter can help.</li>
+</ol></details>
+<p class="presetnote" id="presetnote">Pick a starting point:</p>
+<div class="chips" id="presets"></div>
+<div class="chips" id="ampchips"><span class="lab">Amplifier:</span></div>
+<div class="chips" id="rbchips"><span class="lab">Bias resistors:</span></div>
+<div class="chips" id="mainschips"><span class="lab">Mains:</span></div>
+<div class="controls" id="ctls"></div>
+</div>
+<div class="scope"><div class="sticky">
+<div class="live" id="live"></div>
+<canvas id="pin" role="img" aria-label="Voltage against time at the two inputs, the two first-stage outputs and the output of the instrumentation amplifier"></canvas>
+<div class="chips" id="scalechips"><span class="lab">Vertical scale:</span></div>
+</div></div>
+</div>
+<ul class="key">
+<li><b>inp, inn</b>: the two inputs. Electric hum shows up here first; with kb = 1 it is the same on both.</li>
+<li><b>U1 out, U2 out</b>: the first stage amplifies the <i>difference</i> and carries the common part along unchanged. So the hum is still here even when the final output is clean.</li>
+<li><b>out</b>: the last stage subtracts U1 and U2. Whatever is the same on both cancels. (The output is inverted, as in the LTspice schematic.)</li>
+</ul>
+<p class="fine">The values 0.01 pF, 0.5 µT, 100 cm² and 2 µV are illustrative assumptions, not measurements. The pellet is 36 pF with a loss tangent of 0.035. Only the amplifier side is simulated; nothing here is measured yet.</p>
+</section>
+
+<section class="card" aria-labelledby="h-big">
+<h2 id="h-big">3. Inside the amplifier: the signals at every pin</h2>
+<p class="sub">The same amplifier, drawn large, with a small scope at each numbered pin. Colours as before: <b style="color:var(--ec)">electric hum</b>, <b style="color:var(--mg)">magnetic hum</b>, <b style="color:var(--sg)">pellet signal</b> and <b style="color:var(--nz)">random noise</b> (the thermal noise of the pellet loss and the bias resistors, plus the amplifier's own noise). Watch what each op-amp does to them, and change the settings below.</p>
+<div class="bigwrap"><canvas id="bigc" role="img" aria-label="The instrumentation amplifier with its three op-amps and a small scope at each of the five pins"></canvas></div>
+<div class="bigctl">
+<div class="checks" id="srcs2"></div>
+<div class="live" id="live2"></div>
+<div class="chips" id="ampchips2"><span class="lab">Amplifier:</span></div>
+<div class="chips" id="scalechips2"><span class="lab">Vertical scale:</span></div>
+<div class="controls" id="ctls2"></div>
+</div>
+</section>
+
+<section class="card" aria-labelledby="h-res">
+<h2 id="h-res">4. What reaches the lock-in</h2>
+<p class="sub">Tones are shown as peak values, the noise as rms. The lock-in only keeps what is within its bandwidth around the signal frequency. Hum at another frequency is filtered away. Hum at the <i>same</i> frequency as the signal (for example pickup from your own drive coil) is not.</p>
+<div class="tiles" id="tiles"></div>
+<div class="cmpwrap"><table class="cmp" id="tbl"></table></div>
+<p class="verdict" id="verdict"></p>
+</section>
+<p class="fine">Model: the two inputs are solved as a small circuit (pellet capacitance and loss, bias resistors, input capacitances, stray capacitors) at each frequency; the in-amp is three ideal op-amps with gain 1 + 50 kΩ / 5.6 kΩ = 9.93. It reproduces the LTspice results (for INA121, 470 MΩ: signal gain 8.284 at 50 Hz, electric hum 0.3738 V at the output with kb = 0). Random noise levels come from the LTspice noise analysis of the same circuit. The CMRR setting is a simple in-phase error added at the output. The lock-in filter is a cascade of single-pole sections (my assumption).</p>
+</div>
+
+<script>
+(function(){
+"use strict";
+var NT={"i470":{"f":[1.0,1.259,1.585,1.995,2.512,3.162,3.981,5.012,6.31,7.943,10.0,12.589,15.849,19.953,25.119,31.623,39.811,50.119,63.096,79.433,100.0,125.893,158.489,199.526,251.189,316.228,398.107,501.187,630.957,794.328,1000.0],"n":[1.883e-05,1.495e-05,1.188e-05,9.436e-06,7.495e-06,5.954e-06,4.73e-06,3.757e-06,2.985e-06,2.371e-06,1.884e-06,1.497e-06,1.19e-06,9.466e-07,7.533e-07,6.002e-07,4.79e-07,3.832e-07,3.079e-07,2.489e-07,2.03e-07,1.677e-07,1.41e-07,1.211e-07,1.067e-07,9.646e-08,8.943e-08,8.469e-08,8.156e-08,7.952e-08,7.82e-08]},"i47":{"f":[1.0,1.259,1.585,1.995,2.512,3.162,3.981,5.012,6.31,7.943,10.0,12.589,15.849,19.953,25.119,31.623,39.811,50.119,63.096,79.433,100.0,125.893,158.489,199.526,251.189,316.228,398.107,501.187,630.957,794.328,1000.0],"n":[6.652e-06,5.284e-06,4.197e-06,3.334e-06,2.649e-06,2.105e-06,1.672e-06,1.329e-06,1.057e-06,8.408e-07,6.694e-07,5.337e-07,4.265e-07,3.419e-07,2.754e-07,2.236e-07,1.835e-07,1.529e-07,1.299e-07,1.13e-07,1.009e-07,9.247e-08,8.672e-08,8.289e-08,8.038e-08,7.875e-08,7.771e-08,7.704e-08,7.662e-08,7.635e-08,7.618e-08]},"a470":{"f":[1.0,1.259,1.585,1.995,2.512,3.162,3.981,5.012,6.31,7.943,10.0,12.589,15.849,19.953,25.119,31.623,39.811,50.119,63.096,79.433,100.0,125.893,158.489,199.526,251.189,316.228,398.107,501.187,630.957,794.328,1000.0],"n":[0.0003132,0.0002488,0.0001976,0.000157,0.0001247,9.903e-05,7.866e-05,6.248e-05,4.963e-05,3.942e-05,3.132e-05,2.488e-05,1.976e-05,1.57e-05,1.247e-05,9.903e-06,7.867e-06,6.249e-06,4.964e-06,3.943e-06,3.133e-06,2.489e-06,1.977e-06,1.571e-06,1.249e-06,9.932e-07,7.903e-07,6.294e-07,5.021e-07,4.014e-07,3.222e-07]},"a47":{"f":[1.0,1.259,1.585,1.995,2.512,3.162,3.981,5.012,6.31,7.943,10.0,12.589,15.849,19.953,25.119,31.623,39.811,50.119,63.096,79.433,100.0,125.893,158.489,199.526,251.189,316.228,398.107,501.187,630.957,794.328,1000.0],"n":[0.0003127,0.0002484,0.0001973,0.0001567,0.0001245,9.887e-05,7.854e-05,6.238e-05,4.955e-05,3.936e-05,3.127e-05,2.484e-05,1.973e-05,1.567e-05,1.245e-05,9.888e-06,7.854e-06,6.239e-06,4.956e-06,3.937e-06,3.128e-06,2.485e-06,1.974e-06,1.569e-06,1.247e-06,9.916e-07,7.89e-07,6.284e-07,5.013e-07,4.008e-07,3.217e-07]}};
+var AMPS={i:{n:"INA121",Ccm:12e-12,Cdf:1e-12},a:{n:"AD620",Ccm:2e-12,Cdf:2e-12}};
+var Rg=5.6e3,Rf=25e3,Gn=1+2*Rf/Rg,Cp=36e-12,Dl=0.035,Rls=Dl/(2*Math.PI*500*Cp);
+var $=function(id){return document.getElementById(id);};
+var S={amp:'i',rb:'470M',mains:50,kpos:0,Cs:0.01,B:0.5,A:100,Vs:2,fs:137,BW:1,order:4,cmrr:100,scale:'all',
+  on:{sig:true,mg:true,ec:true,nz:true}};
+function lg(min,max,p){return min*Math.pow(max/min,p/1000);}
+function ilg(min,max,v){return Math.round(1000*Math.log(v/min)/Math.log(max/min));}
+function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
+function sig2(x){x=+x;if(x>=100)return x.toFixed(0);if(x>=10)return x.toFixed(1);return x.toPrecision(2);}
+function fV(v){v=Math.abs(v);if(v<1e-11)return "≈ 0";if(v>=1)return sig2(v)+" V";if(v>=1e-3)return sig2(v*1e3)+" mV";if(v>=1e-6)return sig2(v*1e6)+" µV";return sig2(v*1e9)+" nV";}
+function kbOf(p){return p>=1000?1:(p<=0?0:1-Math.pow(10,-3*p/1000));}
+
+/* ---- complex helpers: [re,im] ---- */
+function cadd(a,b){return [a[0]+b[0],a[1]+b[1]];}
+function csub(a,b){return [a[0]-b[0],a[1]-b[1]];}
+function cmul(a,b){return [a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0]];}
+function cdiv(a,b){var d=b[0]*b[0]+b[1]*b[1];return [(a[0]*b[0]+a[1]*b[1])/d,(a[1]*b[0]-a[0]*b[1])/d];}
+function cs(a,k){return [a[0]*k,a[1]*k];}
+function cabs(a){return Math.hypot(a[0],a[1]);}
+
+var RB=function(){return S.rb==='470M'?470e6:4.7e9;};
+/* the two input nodes (inp, inn) as phasors for source kind: 'sig' (series pellet source: signal, magnetic hum, noise), 'cap' (mains through stray capacitors) */
+function solve(f,kind){
+  var w=2*Math.PI*f,am=AMPS[S.amp],kb=kbOf(S.kpos),Cs=S.Cs*1e-12;
+  var Z=[Rls,-1/(w*Cp)],Y1=cdiv([1,0],Z);
+  var Yb=[1/RB(),w*am.Ccm],Yd=[0,w*am.Cdf],Ys=[0,w*Cs],Yk=[0,w*Cs*kb];
+  var A11=cadd(cadd(Y1,Ys),cadd(Yb,Yd)),A22=cadd(cadd(Y1,Yk),cadd(Yb,Yd)),A12=cs(cadd(Y1,Yd),-1);
+  var r1,r2;
+  if(kind==='cap'){r1=Ys;r2=Yk;}else{r1=Y1;r2=cs(Y1,-1);}
+  var det=csub(cmul(A11,A22),cmul(A12,A12));
+  var Vp=cdiv(csub(cmul(r1,A22),cmul(A12,r2)),det);
+  var Vn=cdiv(csub(cmul(A11,r2),cmul(A12,r1)),det);
+  return [Vp,Vn];
+}
+var PINS=[{k:'inp',d:'pellet side'},{k:'inn',d:'other input'},{k:'U1 out',d:'first stage'},{k:'U2 out',d:'first stage'},{k:'out',d:'to the lock-in'}];
+function cmv(){return S.cmrr>=140?0:Math.pow(10,-S.cmrr/20);}
+function pin(i,V){
+  var Vp=V[0],Vn=V[1],Vd=csub(Vp,Vn),r=Rf/Rg;
+  if(i===0)return Vp; if(i===1)return Vn;
+  if(i===2)return cadd(Vp,cs(Vd,r));
+  if(i===3)return csub(Vn,cs(Vd,r));
+  var cm=cs(cadd(Vp,Vn),0.5);
+  return cs(cadd(Vd,cs(cm,cmv())),-Gn);
+}
+/* noise: spectral synthesis from the LTspice .noise table (input-referred), 12.5 Hz to 1 kHz */
+var NK=80,DF=12.5,PH=[];(function(){var s=7;for(var k=0;k<NK;k++){s=(s*1103515245+12345)&0x7fffffff;PH.push(2*Math.PI*s/0x7fffffff);}})();
+function dens(f){var t=NT[S.amp==='i'?(S.rb==='470M'?'i470':'i47'):(S.rb==='470M'?'a470':'a47')],i=0;
+  while(i<t.f.length-2&&t.f[i+1]<f)i++;
+  var x0=Math.log(t.f[i]),x1=Math.log(t.f[i+1]),y0=Math.log(t.n[i]),y1=Math.log(t.n[i+1]);
+  return Math.exp(y0+(y1-y0)*(Math.log(f)-x0)/(x1-x0));}
+
+var C={};
+function calc(){
+  var fh=S.mains,Vm=fh===50?325:170,Vemf=2*Math.PI*fh*S.B*1e-6*S.A*1e-4,Vs=S.Vs*1e-6;
+  C.fh=fh;C.Vm=Vm;C.Vemf=Vemf;C.Vs=Vs;C.kb=kbOf(S.kpos);
+  C.sig=solve(S.fs,'sig');C.mg=solve(fh,'sig');C.ec=solve(fh,'cap');
+  C.nz=[];for(var k=1;k<=NK;k++){var f=DF*k,V=solve(f,'sig'),a=dens(f)*Math.sqrt(2*DF);C.nz.push({f:f,V:V,a:a,ph:PH[k-1]});}
+  C.amp={sig:cabs(pin(4,C.sig))*Vs,mg:cabs(pin(4,C.mg))*Vemf,ec:cabs(pin(4,C.ec))*Vm};
+  var p2=0;C.nz.forEach(function(c){var m=cabs(pin(4,c.V))*c.a;p2+=m*m/2;});C.nzFull=Math.sqrt(p2);
+  var Vd=cabs(csub(C.sig[0],C.sig[1]));
+  C.nzBW=dens(S.fs)*Math.sqrt(S.BW)*Vd*Gn;
+  var df=Math.abs(fh-S.fs);C.H=df===0?1:Math.pow(1+Math.pow(df/S.BW,2),-S.order/2);
+}
+/* time series */
+var NS=800,TW=0.04;
+function series(){
+  var out=[];
+  for(var p=0;p<5;p++){
+    var s={sig:new Float64Array(NS),mg:new Float64Array(NS),ec:new Float64Array(NS),nz:new Float64Array(NS)};
+    var ps=cs(pin(p,C.sig),C.Vs),pm=cs(pin(p,C.mg),C.Vemf),pe=cs(pin(p,C.ec),C.Vm);
+    var ws=2*Math.PI*S.fs,wh=2*Math.PI*C.fh;
+    var nzp=C.nz.map(function(c){var z=cmul(pin(p,c.V),[Math.cos(c.ph),Math.sin(c.ph)]);return cs(z,c.a);});
+    for(var j=0;j<NS;j++){var t=TW*j/(NS-1);
+      s.sig[j]=ps[0]*Math.cos(ws*t)-ps[1]*Math.sin(ws*t);
+      s.mg[j]=pm[0]*Math.cos(wh*t)-pm[1]*Math.sin(wh*t);
+      s.ec[j]=pe[0]*Math.cos(wh*t)-pe[1]*Math.sin(wh*t);
+      var q=0;for(var k=0;k<NK;k++){var w=2*Math.PI*C.nz[k].f*t;q+=nzp[k][0]*Math.cos(w)-nzp[k][1]*Math.sin(w);}
+      s.nz[j]=q;}
+    out.push(s);}
+  return out;
+}
+var SRC=[{id:'ec',n:'Electric hum (mains through stray capacitance)',c:'--ec'},{id:'mg',n:'Magnetic hum (field through the loop)',c:'--mg'},{id:'sig',n:'Pellet signal',c:'--sg'},{id:'nz',n:'Random noise',c:'--nz'}];
+
+/* ---- scope drawing ---- */
+var bigcv=$('bigc'),bctx=bigcv.getContext('2d'),BW0=900,BH0=560,BD=1,BCW=900;
+var cv=$('pin'),ctx=cv.getContext('2d'),W=0,H=0,ctx2=null,W2=0,H2=0;
+function fit(){var d=Math.min(window.devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=Math.round(W*d);cv.height=Math.round(H*d);ctx.setTransform(d,0,0,d,0,0);var bw=bigcv.clientWidth;bigcv.style.height=Math.round(bw*BH0/BW0)+'px';bigcv.width=Math.round(bw*d);bigcv.height=Math.round(bw*BH0/BW0*d);BD=d;BCW=bw;draw();}
+function draw(){calc();var ser=series();paint(ctx,W,H,false,ser);paintBig(ser);results();}
+function paint(ctx,W,H,cp,ser){
+  var ink=css('--ink'),mut=css('--muted'),grid=css('--grid'),bg=css('--canvas');
+  ctx.clearRect(0,0,W,H);ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+  var nar=W<520,x0=cp?52:(nar?58:96),x1=cp?W-22:(nar?W-80:W-92),top=8,bot=H-24,sh=(bot-top)/5;
+  ctx.font='600 12px '+css('--fd');
+  for(var p=0;p<5;p++){
+    var y0=top+p*sh,yc=y0+sh/2,s=ser[p],mx=0,mxs=0,pk=0;
+    var comp=new Float64Array(NS),snsum=new Float64Array(NS);
+    for(var j=0;j<NS;j++){var v=0,vs=0;
+      SRC.forEach(function(q){if(S.on[q.id]){v+=s[q.id][j];if(q.id==='sig'||q.id==='nz')vs+=s[q.id][j];}});
+      comp[j]=v;snsum[j]=vs;if(Math.abs(v)>mx)mx=Math.abs(v);if(Math.abs(vs)>mxs)mxs=Math.abs(vs);}
+    var R=(S.scale==='all'?mx:mxs)*1.15;if(!(R>0))R=1e-6;
+    pk=mx;
+    ctx.strokeStyle=grid;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x0,y0+sh);ctx.lineTo(x1,y0+sh);ctx.stroke();
+    ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(x0,yc);ctx.lineTo(x1,yc);ctx.stroke();ctx.setLineDash([]);
+    ctx.save();ctx.beginPath();ctx.rect(x0,y0+1,x1-x0,sh-2);ctx.clip();
+    var Y=function(v){return yc-(v/R)*(sh/2-4);};
+    function line(arr,col,lw){ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.beginPath();for(var j=0;j<NS;j++){var x=x0+(x1-x0)*j/(NS-1);if(j===0)ctx.moveTo(x,Y(arr[j]));else ctx.lineTo(x,Y(arr[j]));}ctx.stroke();}
+    var zoom=S.scale!=='all',n=0;
+    SRC.forEach(function(q){if(!S.on[q.id])return;if(zoom&&(q.id==='ec'||q.id==='mg'))return;n++;line(s[q.id],css(q.c),1.3);});
+    if(n>1)line(zoom?snsum:comp,ink,1.7);
+    ctx.restore();
+    ctx.fillStyle=ink;ctx.textAlign='right';ctx.fillText(PINS[p].k,x0-8,(cp||nar)?yc+4:yc-1);
+    ctx.fillStyle=mut;ctx.font='11px '+css('--fd');if(!cp&&!nar)ctx.fillText(PINS[p].d,x0-10,yc+13);ctx.font='600 12px '+css('--fd');
+    if(cp)continue;
+    ctx.textAlign='left';ctx.fillStyle=mut;ctx.fillText('±'+fV(R/1.15),x1+8,yc-1);
+    var lim=pk>=2.5;ctx.fillStyle=lim?css('--bad'):mut;ctx.font='11px '+css('--fd');ctx.fillText(lim?'at the supply limit':(S.scale!=='all'?'hum off scale':'peak '+fV(pk)),x1+8,yc+13);ctx.font='600 12px '+css('--fd');
+  }
+  ctx.fillStyle=mut;ctx.font='11px '+css('--fd');ctx.textAlign='center';
+  for(var m=0;m<=4;m++){if((x1-x0)<230&&m%2)continue;var tx=x0+(x1-x0)*m/4;ctx.fillText((m*10)+' ms',tx,H-9);}
+}
+function paintBig(ser){
+  var c=bctx,k=BCW/BW0;if(!(k>0))return;
+  c.setTransform(BD*k,0,0,BD*k,0,0);
+  var ink=css('--ink'),mut=css('--muted'),pan=css('--panel'),can=css('--canvas'),grid=css('--grid');
+  var EC=css('--ec'),MG=css('--mg'),SG=css('--sg'),NZ=css('--nz'),fd=css('--fd');
+  c.clearRect(0,0,BW0,BH0);c.fillStyle=pan;c.fillRect(0,0,BW0,BH0);
+  function L(x1,y1,x2,y2,col,w,dash){c.strokeStyle=col||ink;c.lineWidth=w||2.2;c.setLineDash(dash||[]);c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();c.setLineDash([]);}
+  function P(pts,col,w){c.strokeStyle=col||ink;c.lineWidth=w||2.2;c.beginPath();pts.forEach(function(q,i){if(i)c.lineTo(q[0],q[1]);else c.moveTo(q[0],q[1]);});c.stroke();}
+  function T(txt,x,y,col,al,font){c.fillStyle=col||ink;c.textAlign=al||'left';c.font=font||('600 13px '+fd);c.fillText(txt,x,y);}
+  function tri(x,y,hh,w,lab){c.beginPath();c.moveTo(x,y-hh);c.lineTo(x,y+hh);c.lineTo(x+w,y);c.closePath();c.fillStyle=pan;c.fill();c.strokeStyle=ink;c.lineWidth=2.6;c.stroke();T(lab,x+10,y+5,ink,'left','700 15px '+fd);}
+  function res(cx,cy,w,h,lab,lx,ly,al){c.fillStyle=pan;c.fillRect(cx-w/2,cy-h/2,w,h);c.strokeStyle=mut;c.lineWidth=1.8;c.strokeRect(cx-w/2,cy-h/2,w,h);T(lab,lx,ly,mut,al||'center','600 12px '+fd);}
+  function badge(x,y,n){c.beginPath();c.arc(x,y,10,0,6.2832);c.fillStyle=ink;c.fill();T(String(n),x,y+4,pan,'center','700 12px '+fd);}
+  function rr(x,y,w,h,r){c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,r);else c.rect(x,y,w,h);}
+  rr(215,100,505,370,16);c.fillStyle=can;c.fill();c.strokeStyle=ink;c.lineWidth=2.6;c.setLineDash([8,6]);c.stroke();c.setLineDash([]);
+  T(AMPS[S.amp].n+' in-amp: three op-amps, gain 9.93',555,458,ink,'center','700 13px '+fd);
+  rr(10,140,150,290,12);c.fillStyle=pan;c.fill();c.strokeStyle=ink;c.lineWidth=2.2;c.stroke();
+  T('sensor',85,170,ink,'center','700 14px '+fd);
+  var items=[['pellet signal',SG],['magnetic hum',MG],['electric hum (Cs)',EC],['random noise',NZ]];
+  items.forEach(function(it,i){var y=215+i*48;c.beginPath();c.arc(30,y-4,6,0,6.2832);c.fillStyle=it[1];c.fill();T(it[0],42,y,ink,'left','500 12.5px '+fd);});
+  T('Cs '+S.Cs.toFixed(3)+' pF, kb '+kbOf(S.kpos).toFixed(3),85,408,EC,'center','600 11.5px '+fd);
+  L(160,140,250,140);L(160,430,250,430);
+  tri(250,160,42,84,'U1');tri(250,410,42,84,'U2');
+  T('+',256,144,mut,'left','700 13px '+fd);T('\u2212',256,189,mut,'left','700 13px '+fd);T('\u2212',256,398,mut,'left','700 13px '+fd);T('+',256,443,mut,'left','700 13px '+fd);
+  P([[250,180],[235,180],[235,390],[250,390]],ink,2.2);
+  res(235,285,14,40,'Rg',250,289,'left');
+  P([[334,160],[360,160],[360,215],[235,215]],ink,2.2);res(300,215,44,14,'Rf',300,203);
+  P([[334,410],[360,410],[360,355],[235,355]],ink,2.2);res(300,355,44,14,'Rf',300,343);
+  P([[334,160],[500,160],[500,265],[560,265]],ink,2.2);
+  P([[334,410],[520,410],[520,305],[560,305]],ink,2.2);
+  tri(560,285,42,84,'U3');T('\u2212',566,270,mut,'left','700 13px '+fd);T('+',566,314,mut,'left','700 13px '+fd);
+  L(644,285,890,285);T('to the lock-in',890,310,mut,'right','500 12.5px '+fd);
+  function pmax(p,sn){var mx=0,s=ser[p];for(var j=0;j<NS;j++){var v=0;SRC.forEach(function(q){if(S.on[q.id]&&(!sn||q.id==='sig'||q.id==='nz'))v+=s[q.id][j];});if(Math.abs(v)>mx)mx=Math.abs(v);}return mx;}
+  function scope(x,y,w,h,p,ttl,ax,ay,bx,by){
+    var s=ser[p],zoom=S.scale!=='all',mx=pmax(p,false),R=(zoom?pmax(p,true):mx)*1.15;if(!(R>0))R=1e-6;
+    L(ax,ay,bx,by,mut,1.2,[3,3]);
+    c.fillStyle=can;c.fillRect(x,y,w,h);c.strokeStyle=ink;c.lineWidth=1.6;c.strokeRect(x,y,w,h);
+    var yc=y+h/2+8,hh=(h-30)/2;
+    c.strokeStyle=grid;c.lineWidth=1;c.setLineDash([3,4]);c.beginPath();c.moveTo(x+4,yc);c.lineTo(x+w-4,yc);c.stroke();c.setLineDash([]);
+    c.save();c.beginPath();c.rect(x+1,y+20,w-2,h-21);c.clip();
+    var n=0;
+    function line(arr,col,lw){c.strokeStyle=col;c.lineWidth=lw;c.beginPath();for(var j=0;j<NS;j++){var xx=x+4+(w-8)*j/(NS-1),yy=yc-(arr[j]/R)*hh;if(j)c.lineTo(xx,yy);else c.moveTo(xx,yy);}c.stroke();}
+    var cols={ec:EC,mg:MG,sig:SG,nz:NZ},sum=new Float64Array(NS);
+    SRC.forEach(function(q){if(!S.on[q.id])return;if(zoom&&(q.id==='ec'||q.id==='mg'))return;n++;line(s[q.id],cols[q.id],1.4);for(var j=0;j<NS;j++)sum[j]+=s[q.id][j];});
+    if(n>1)line(sum,ink,1.9);
+    c.restore();
+    T(ttl,x+6,y+14,ink,'left','700 12px '+fd);
+    T(zoom?'hum off scale':'\u00b1'+fV(R/1.15),x+w-6,y+14,mut,'right','600 11px '+fd);
+  }
+  scope(105,10,160,80,0,'1  inp',190,130,190,90);
+  scope(105,480,160,80,1,'2  inn',190,440,190,480);
+  scope(340,10,160,80,2,'3  U1 out',420,150,420,90);
+  scope(340,480,160,80,3,'4  U2 out',420,420,420,480);
+  scope(735,150,155,85,4,'5  out',780,275,780,235);
+  badge(190,140,1);badge(190,430,2);badge(420,160,3);badge(420,410,4);badge(780,285,5);
+}
+
+function results(){
+  var kb=C.kb,sg=C.amp.sig,mg=C.amp.mg,ec=C.amp.ec,hum=Math.hypot(mg,ec);
+  var after={sig:sg,mg:mg*C.H,ec:ec*C.H,nz:C.nzBW};
+  var db=function(x,r){return x>0&&r>0?20*Math.log10(x/r):-Infinity;};
+  var rows=[['ec','Electric hum',ec,after.ec,'var(--ec)'],['mg','Magnetic hum',mg,after.mg,'var(--mg)'],['sig','Pellet signal',sg,sg,'var(--sg)']];
+  var h='<thead><tr><th>At the output</th><th>Frequency</th><th>Before the lock-in</th><th>After the lock-in</th><th>Compared with the signal</th></tr></thead><tbody>';
+  rows.forEach(function(r){var d=db(r[3],sg);
+    h+='<tr><td><span class="dot" style="background:'+r[4]+'"></span>'+r[1]+'</td><td class="num2">'+(r[0]==='sig'?S.fs:C.fh)+' Hz</td><td class="num2">'+fV(r[2])+' peak</td><td class="num2">'+fV(r[3])+' peak</td><td class="num2">'+(r[0]==='sig'?'—':(d<-120?'below −120 dB':(d>=0?'+':'')+d.toFixed(0)+' dB'))+'</td></tr>';});
+  var dn=db(C.nzBW,sg);
+  h+='<tr><td><span class="dot" style="background:var(--nz)"></span>Random noise</td><td class="num2">in '+sig2(S.BW)+' Hz</td><td class="num2">'+fV(C.nzFull)+' rms, 12 Hz–1 kHz</td><td class="num2">'+fV(C.nzBW)+' rms</td><td class="num2">'+(dn>=0?'+':'')+dn.toFixed(0)+' dB</td></tr></tbody>';
+  $('tbl').innerHTML=h;
+  var ratio=hum/sg,tl=[];
+  tl.push(['Hum before the lock-in',fV(hum),'peak, at the output','vs the signal: '+(ratio>=1?sig2(ratio)+'× bigger':sig2(1/ratio)+'× smaller')]);
+  var head=hum/2.5;
+  tl.push(['Room left at the output',head>=1?'clipped':(head<0.01?'over 99 %':Math.round((1-head)*100)+' %'),'of the ±2.5 V swing',head>=1?'the hum alone fills the range':head>0.3?'hum takes a lot of the range':'hum is no problem for range']);
+  var snr=sg/C.nzBW;
+  tl.push(['Signal ÷ noise',sig2(snr),'peak signal, rms noise in '+sig2(S.BW)+' Hz','averaging helps: narrower band, less noise']);
+  $('tiles').innerHTML=tl.map(function(t){return '<div class="tile"><div class="k">'+t[0]+'</div><div class="v">'+t[1]+'</div><div class="s">'+t[2]+'<br>'+t[3]+'</div></div>';}).join('');
+  var worst=Math.max(after.mg,after.ec),vd=db(worst,sg);
+  var usedTxt=head>=1?'all':(head<0.01?'less than 1 %':Math.round(head*100)+' %');
+  var assume=' (assuming a '+S.order+(S.order===1?'st':S.order===2?'nd':S.order===3?'rd':'th')+'-order lock-in filter, which is my guess)';
+  var msg,cls,short;
+  if(Math.abs(C.fh-S.fs)<S.BW*0.5){msg='The signal is at the hum frequency, so no filter can tell them apart. Only the hum itself must be made smaller.';cls='bad';short='same frequency: no filter helps';}
+  else if(vd>0){msg='After the lock-in'+assume+' the hum is still '+vd.toFixed(0)+' dB above the signal.';cls='bad';short='after lock-in: hum '+vd.toFixed(0)+' dB above the signal';}
+  else if(vd>-20){msg='After the lock-in'+assume+' the hum is only '+(-vd).toFixed(0)+' dB below the signal: too close.';cls='mid';short='after lock-in: only '+(-vd).toFixed(0)+' dB below the signal';}
+  else{msg='After the lock-in'+assume+' the hum is '+(-vd<120?(-vd).toFixed(0)+' dB':'far')+' below the signal. But before the lock-in the hum is '+(ratio>=1?sig2(ratio)+'× bigger':sig2(1/ratio)+'× smaller')+' than the signal and uses '+usedTxt+' of the output range, so the amplifier and the converter after it must cope with it.';cls='good';short='after lock-in: '+(-vd<120?(-vd).toFixed(0)+' dB':'far')+' below the signal';}
+  $('verdict').innerHTML='<span class="pill '+cls+'">'+(cls==='good'?'OK after the lock-in':cls==='mid'?'close':'problem')+'</span> '+msg;
+  ['live','live2'].forEach(function(lid){var lv=$(lid);
+  if(lv){
+    lv.innerHTML='<div><div class="k">Hum at the output</div><div class="v">'+fV(hum)+'</div></div><div><div class="k">Signal at the output</div><div class="v">'+fV(sg)+'</div></div><div><div class="k">Hum ÷ signal</div><div class="v">'+sig2(ratio)+'×</div></div>'
+     +'<p class="lv-v"><span class="pill '+cls+'">'+(cls==='good'?'OK':cls==='mid'?'close':'problem')+'</span> '+short+'</p>'
+     +((S.scale==='all'&&S.on.sig&&ratio>20)?'<p class="lv-n">The green signal is '+sig2(ratio)+'× smaller than the hum, so it is not visible on this scale. <button class="chip lvzoom" type="button">Zoom to the signal</button></p>':'');
+    lv.querySelectorAll('.lvzoom').forEach(function(zb){zb.addEventListener('click',function(){S.scale='sn';refresh();});});
+  }});
+}
+
+/* ---- schematic ---- */
+function circ(){
+  var ink='var(--ink)',mut='var(--muted)',kb=kbOf(S.kpos),ko=Math.max(0.15,kb);
+  function t(x,y,txt,c,a,w){return '<text x="'+x+'" y="'+y+'" text-anchor="'+(a||'start')+'" style="fill:'+(c||ink)+';font:'+(w||500)+' 12px var(--fd)">'+txt+'</text>';}
+  function ln(x1,y1,x2,y2,c,w){return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" style="stroke:'+(c||ink)+';stroke-width:'+(w||2)+'"/>';}
+  function vcap(x,y,c){return ln(x,y-18,x,y-4,c)+ln(x-14,y-4,x+14,y-4,c,3)+ln(x-14,y+4,x+14,y+4,c,3)+ln(x,y+4,x,y+18,c);}
+  function src(x,y,c){return '<circle cx="'+x+'" cy="'+y+'" r="22" style="fill:var(--panel);stroke:'+c+';stroke-width:2.5"/><path d="M'+(x-11)+' '+y+' q5.5 -11 11 0 t11 0" style="fill:none;stroke:'+c+';stroke-width:2"/>';}
+  function badge(x,y,n){return '<circle cx="'+x+'" cy="'+y+'" r="10" style="fill:var(--ink)"/><text x="'+x+'" y="'+(y+4)+'" text-anchor="middle" style="fill:var(--panel);font:700 11px var(--fd)">'+n+'</text>';}
+  var EC='var(--ec)',MG='var(--mg)',SG='var(--sg)';
+  var s='<svg viewBox="0 0 930 340" role="img" aria-label="Pellet with signal and magnetic hum sources, stray capacitors from the mains to the two inputs, and the instrumentation amplifier">';
+  /* pellet loop */
+  s+=src(70,120,SG)+t(104,116,'pellet signal',SG,'start',600)+t(104,132,'(the thing you want)',mut,'start');
+  s+=src(70,220,MG)+t(104,216,'magnetic hum',MG,'start',600)+t(104,232,'(field through the loop)',mut,'start');
+  s+=ln(70,98,70,60)+ln(70,60,190,60)+ln(70,142,70,198)+ln(70,242,70,300)+ln(70,300,430,300);
+  s+='<rect x="190" y="48" width="90" height="24" rx="4" style="fill:var(--panel);stroke:'+ink+';stroke-width:2"/>'+t(235,64,'pellet 36 pF',ink,'middle',500)+t(235,40,'+ loss',mut,'middle');
+  s+=ln(280,60,548,60);
+  /* inputs */
+  s+='<circle cx="430" cy="60" r="4" style="fill:'+ink+'"/><circle cx="430" cy="300" r="4" style="fill:'+ink+'"/>';
+  s+=t(420,50,'inp',ink,'end',700)+t(420,322,'inn',ink,'end',700);
+  s+=ln(430,300,548,300);
+  /* mains and stray caps */
+  s+=ln(430,60,430,92,EC)+vcap(430,110,EC)+ln(430,128,430,140,EC);
+  s+=ln(430,140,350,140,EC)+ln(350,140,350,250,EC);
+  s+='<g style="opacity:'+ko+'">'+ln(350,250,430,250,EC)+ln(430,250,430,264,EC)+vcap(430,282,EC).replace(/y2="300"/,'y2="296"')+'</g>';
+  s+=t(452,114,'Cs',EC,'start',600)+'<g style="opacity:'+ko+'">'+t(452,286,'kb × Cs',EC,'start',600)+'</g>';
+  s+=ln(350,200,300,200,EC)+src(278,200,EC)+ln(278,222,278,241,EC)+ln(266,241,290,241,EC)+ln(270,246,286,246,EC)+ln(274,251,282,251,EC);
+  s+=t(278,150,'mains wire',EC,'middle',600)+t(278,164,'(electric hum)',mut,'middle');
+  /* amplifier: the big block with the three op-amps inside */
+  var mu='var(--muted)';
+  function tri(x,y,hh,w,lab){return '<polygon points="'+x+','+(y-hh)+' '+x+','+(y+hh)+' '+(x+w)+','+y+'" style="fill:var(--panel);stroke:'+ink+';stroke-width:2.2"/>'+t(x+7,y+4,lab,ink,'start',700);}
+  function res(x,y,w,lab){return '<rect x="'+x+'" y="'+(y-6)+'" width="'+w+'" height="12" style="fill:var(--panel);stroke:'+mu+';stroke-width:1.5"/>'+t(x+w/2,y-10,lab,mu,'middle',500);}
+  s+='<rect x="508" y="12" width="232" height="326" rx="14" style="fill:var(--canvas);stroke:'+ink+';stroke-width:2.5;stroke-dasharray:7 5"/>';
+  s+=t(624,32,AMPS[S.amp].n+' in-amp, gain 9.93',ink,'middle',700);
+  s+=t(624,330,'three op-amps inside',mut,'middle',500);
+  /* U1 and U2 */
+  s+=tri(548,75,35,62,'U1')+tri(548,285,35,62,'U2');
+  s+=t(553,64,'+',mut,'start',700)+t(553,94,'−',mut,'start',700)+t(553,274,'−',mut,'start',700)+t(553,304,'+',mut,'start',700);
+  /* gain resistor between the two minus inputs */
+  s+=ln(540,90,540,168)+ln(540,192,540,270)+res(528,180,24,'').replace('width="24" height="12"','width="12" height="24"').replace('x="528" y="174"','x="534" y="168"')+t(556,184,'Rg',mut,'start',500);
+  s+=ln(540,90,548,90)+ln(540,270,548,270);
+  /* feedback resistors */
+  s+=ln(610,75,622,75)+ln(622,75,622,118)+ln(622,118,596,118)+res(572,118,24,'Rf')+ln(572,118,540,118);
+  s+=ln(610,285,622,285)+ln(622,285,622,242)+ln(622,242,596,242)+res(572,242,24,'Rf')+ln(572,242,540,242);
+  /* third op-amp */
+  s+=ln(622,75,646,75)+ln(646,75,646,165)+ln(646,165,664,165);
+  s+=ln(622,285,634,285)+ln(634,285,634,195)+ln(634,195,664,195);
+  s+=tri(664,180,30,56,'U3');
+  s+=t(668,170,'−',mut,'start',700)+t(668,200,'+',mut,'start',700);
+  s+=ln(720,180,800,180)+t(806,184,'out',ink,'start',700)+t(806,200,'to the lock-in',mut,'start');
+  /* probes */
+  s+=badge(488,60,1)+badge(488,300,2)+badge(632,58,3)+badge(632,302,4)+badge(760,180,5);
+  s+=t(488,84,'',mut);
+  s+='</svg>';
+  $('circ').innerHTML=s;
+}
+
+/* ---- controls ---- */
+var CT=[
+ {id:'Vs',l:'Pellet signal',min:0.1,max:100,get:function(){return S.Vs;},set:function(v){S.Vs=v;},fmt:function(v){return sig2(v)+' µV';},hint:'Peak, at the sensor.'},
+ {id:'fs',l:'Signal frequency',min:10,max:1000,get:function(){return S.fs;},set:function(v){S.fs=v;},fmt:function(v){return sig2(v)+' Hz';},hint:'Set it to the mains frequency to see the problem of a signal on top of the hum.'},
+ {id:'cmrr',l:'Amplifier CMRR',min:60,max:140,lin:true,step:1,get:function(){return S.cmrr;},set:function(v){S.cmrr=Math.round(v);},fmt:function(v){return v>=140?'ideal (as in LTspice)':Math.round(v)+' dB';},hint:'A real amplifier does not cancel the common part perfectly. Illustrative; check the datasheet.'},
+ {id:'kpos',l:'Matching kb',min:0,max:1000,lin:true,get:function(){return S.kpos;},set:function(p){S.kpos=p;},fmt:function(){var k=kbOf(S.kpos);return k===0?"0 (one input)":k===1?'1 (identical)':k.toFixed(4);},hint:'How much of the electric hum reaches the second input compared with the first. Slide right to see the hum cancel.'},
+ {id:'Cs',l:'Stray capacitance, Cs',min:0.001,max:1,get:function(){return S.Cs;},set:function(v){S.Cs=v;},fmt:function(v){return sig2(v)+' pF';},hint:'A shield or distance makes this smaller.'},
+ {id:'B',l:'Magnetic field',min:0.01,max:10,get:function(){return S.B;},set:function(v){S.B=v;},fmt:function(v){return sig2(v)+' µT';},hint:'Mains field, peak.'},
+ {id:'A',l:'Loop area',min:1,max:1000,get:function(){return S.A;},set:function(v){S.A=v;},fmt:function(v){return sig2(v)+' cm²';},hint:'Twisted or small leads make this smaller.'},
+ {id:'BW',l:'Lock-in bandwidth',min:0.1,max:100,get:function(){return S.BW;},set:function(v){S.BW=v;},fmt:function(v){return sig2(v)+' Hz';},hint:'Narrower means less noise and more hum rejection, but a slower reading.'},
+ {id:'order',l:'Lock-in filter order',min:1,max:4,lin:true,step:1,get:function(){return S.order;},set:function(v){S.order=Math.round(v);},fmt:function(v){return String(Math.round(v));},hint:'Each order adds one single-pole filter (assumption).'}
+];
+function buildCtl(){
+  var box=$('ctls');box.innerHTML='';
+  CT.forEach(function(c){
+    var d=document.createElement('div');d.className='ctl';
+    var slider=c.lin?'<input type="range" id="c_'+c.id+'" min="'+c.min+'" max="'+c.max+'" step="'+(c.step||1)+'">':'<input type="range" id="c_'+c.id+'" min="0" max="1000" step="1">';
+    d.innerHTML='<label for="c_'+c.id+'">'+c.l+'<output id="o_'+c.id+'"></output></label>'+slider+'<p class="hint">'+c.hint+'</p>';
+    box.appendChild(d);
+    var el=d.querySelector('input');
+    el.addEventListener('input',function(){var v=c.lin?+el.value:lg(c.min,c.max,+el.value);c.set(v);sync();draw();});
+  });
+  sync();
+}
+function sync(){CT.forEach(function(c){['c_','d_'].forEach(function(px){var el=$(px+c.id);if(!el)return;var v=c.get();el.value=c.lin?v:ilg(c.min,c.max,v);$(px==='c_'?'o_'+c.id:'q_'+c.id).textContent=c.fmt(v);});});syncChecks();}
+function syncChecks(){document.querySelectorAll('input.srcchk').forEach(function(e){e.checked=!!S.on[e.dataset.id];});}
+var BIGIDS=['Vs','cmrr','kpos','Cs','B','A'];
+function buildCtl2(){
+  var box=$('ctls2');if(!box)return;box.innerHTML='';
+  BIGIDS.forEach(function(id){var c=CT.filter(function(x){return x.id===id;})[0];
+    var d=document.createElement('div');d.className='ctl';
+    var slider=c.lin?'<input type="range" id="d_'+c.id+'" min="'+c.min+'" max="'+c.max+'" step="'+(c.step||1)+'">':'<input type="range" id="d_'+c.id+'" min="0" max="1000" step="1">';
+    d.innerHTML='<label for="d_'+c.id+'">'+c.l+'<output id="q_'+c.id+'"></output></label>'+slider+'<p class="hint">'+c.hint+'</p>';
+    box.appendChild(d);
+    var el=d.querySelector('input');
+    el.addEventListener('input',function(){var v=c.lin?+el.value:lg(c.min,c.max,+el.value);c.set(v);sync();draw();});
+  });
+}
+function chips(id,items,get,set){
+  var box=$(id);items.forEach(function(it){var b=document.createElement('button');b.className='chip';b.textContent=it.l;
+    b.addEventListener('click',function(){set(it.v);refresh();});b.dataset.v=it.v;box.appendChild(b);});
+  box._get=get;
+}
+function pressed(){['ampchips','rbchips','mainschips','scalechips','ampchips2','scalechips2'].forEach(function(id){var box=$(id),g=box._get();box.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',String(String(g)===b.dataset.v));});});}
+function refresh(){sync();pressed();circ();draw();}
+chips('ampchips',[{l:'INA121',v:'i'},{l:'AD620',v:'a'}],function(){return S.amp;},function(v){S.amp=v;});
+chips('rbchips',[{l:'470 MΩ',v:'470M'},{l:'4.7 GΩ',v:'4.7G'}],function(){return S.rb;},function(v){S.rb=v;});
+chips('mainschips',[{l:'50 Hz, 230 V',v:'50'},{l:'60 Hz, 120 V',v:'60'}],function(){return S.mains;},function(v){S.mains=+v;});
+chips('scalechips',[{l:'Show everything',v:'all'},{l:'Zoom to signal + noise (hum runs off the scale)',v:'sn'}],function(){return S.scale;},function(v){S.scale=v;});
+chips('ampchips2',[{l:'INA121',v:'i'},{l:'AD620',v:'a'}],function(){return S.amp;},function(v){S.amp=v;});
+chips('scalechips2',[{l:'Show everything',v:'all'},{l:'Zoom to signal + noise',v:'sn'}],function(){return S.scale;},function(v){S.scale=v;});
+/* source toggles */
+['srcs','srcs2'].forEach(function(bid){var box=$(bid);if(!box)return;SRC.forEach(function(q){var l=document.createElement('label');l.innerHTML='<input type="checkbox" class="srcchk" data-id="'+q.id+'" checked> <i style="border-color:var('+q.c+')"></i>'+q.n;
+  l.querySelector('input').addEventListener('change',function(e){S.on[q.id]=e.target.checked;syncChecks();draw();});box.appendChild(l);});
+  var l=document.createElement('label');l.innerHTML='<i style="border-color:var(--ink)"></i>Sum of the sources';box.appendChild(l);});
+/* presets */
+var PR=[
+ {l:'Floating pellet (worst case)',n:'The hum reaches only one input, kb = 0. The electric hum is about 20,000 times the signal at the output.',s:{kpos:0,Cs:0.01,cmrr:100,fs:137,scale:'all'}},
+ {l:'Inputs matched to 99 %',n:'kb = 0.99 leaves 1 % of the hum. Still more than 200 times the signal at the output.',s:{kpos:667,Cs:0.01,cmrr:100,fs:137}},
+ {l:'10× less stray capacitance',n:'A shield or more distance: Cs goes from 0.01 pF to 0.001 pF. The electric hum drops by 10× but is still far above the signal.',s:{kpos:0,Cs:0.001,cmrr:100,fs:137}},
+ {l:'Zoom to the signal',n:'Same circuit, but the scale follows the signal and the noise. The hum runs off the top and bottom.',s:{scale:'sn'}},
+ {l:'Signal at 50 Hz',n:'Now the signal sits exactly on the hum frequency. The lock-in cannot separate them.',s:{fs:50}},
+ {l:'Match LTspice (ideal)',n:'Ideal amplifier, hum on one input: this gives the numbers from my simulation (INA121, 470 MΩ: 0.3738 V of electric hum at the output).',s:{kpos:0,Cs:0.01,B:0.5,A:100,Vs:2,fs:137,cmrr:140,amp:'i',rb:'470M',mains:50}}
+];
+(function(){var box=$('presets');PR.forEach(function(p){var b=document.createElement('button');b.className='chip';b.textContent=p.l;
+  b.addEventListener('click',function(){for(var k in p.s)S[k]=p.s[k];$('presetnote').textContent=p.n;refresh();});box.appendChild(b);});})();
+function post(){try{parent.postMessage({humExplorerHeight:document.documentElement.scrollHeight},location.origin);}catch(e){}}
+buildCtl();buildCtl2();sync();circ();pressed();$('presetnote').textContent='Pick a starting point, or move the sliders below.';
+window.addEventListener('resize',function(){fit();post();});
+new MutationObserver(function(){draw();}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+if(window.matchMedia)window.matchMedia('(prefers-color-scheme:dark)').addEventListener('change',function(){draw();});
+fit();post();setTimeout(post,300);
+window.__hum={S:S,calc:calc,C:C,solve:solve,pin:pin};
+})();
+</script>
+</body>
+</html>
