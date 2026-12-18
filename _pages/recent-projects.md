@@ -43,23 +43,15 @@ In simulation the INA121 reaches about 85 nV/√Hz at 500 Hz, close to the 72 nV
 
 ### From simulation to a board
 
-The next step was a real board, so I designed the preamp as a PCB in KiCad. It is small, 44 × 34 mm, and runs from the 5 V of the lock-in board. A little buffer makes a 2.5 V middle level, which lets the INA121 work from that single supply. A 5.6 kΩ resistor sets the gain to about 10.
+To try the preamp for real, I am learning to design a PCB in KiCad. This is my first version of the board. It is small, 44 × 34 mm, and runs from the 5 V of the lock-in board. A little buffer makes a 2.5 V middle level, so the INA121 can work from that single supply. A 5.6 kΩ resistor sets the gain to about 10.
 
-![The preamp PCB in 3D](/CV/images/preamp_pcb_3d.png)
+![The preamp PCB: 3D view, layout and schematic](/CV/images/preamp_pcb_figure.png)
 
-*The board in KiCad's 3D view. The sample connects on the left, power and output on the right.*
+*The first version of the preamp board. A, the 3D view in KiCad, with the sample connecting on the left and power and output on the right. B, the layout, with the guard region around the input pins on the left. C, the schematic: the INA121 with its gain resistor, the 2.5 V buffer and the supply filtering.*
 
-The part I like most is the guard. The two input traces and their bias resistors sit inside a copper region held at the same 2.5 V as the inputs. Stray leakage currents on the board have nowhere to go, so they stay away from the very high-impedance pellet node.
+One idea I am trying is a guard. The two input traces and their bias resistors sit inside a copper region held at the same 2.5 V as the inputs, which should keep stray leakage currents away from the pellet node.
 
-![PCB layout and schematic](/CV/images/preamp_pcb_layout.png)
-
-*Layout, with the guard region on the left around the input pins.*
-
-![Schematic of the preamp board](/CV/images/preamp_pcb_schematic.png)
-
-*The schematic: INA121 with its gain resistor, the 2.5 V buffer and the supply filtering.*
-
-The board is designed but not built or measured yet. The bias resistors start at 100 MΩ and are the first thing I will tune once I can test it with the 36 pF capacitor.
+I have not built or measured it yet, so it may well need changes. The bias resistors start at 100 MΩ, and they are the first thing I will tune when I test it with the 36 pF capacitor.
 
 ### The field between the coils
 
