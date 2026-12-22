@@ -140,6 +140,6 @@ The REF pin reaches the output with gain 1, while the signal is amplified by abo
 - **Build it and measure the noise.** The simulation does not tell me the real noise.
 - **Check the level at the lock-in input.** The output rests at 2.5 V, so I may need AC coupling or a divider for the 3.3 V ADC.
 - **Finish the TLE2426 board layout** and run the design checks again.
-- **Keep the board clean.** 470 MΩ only works if the board stays clean and dry.
+
 
 If you spot a mistake, I would like to hear it.
