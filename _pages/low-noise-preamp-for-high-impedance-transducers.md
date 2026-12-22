@@ -329,3 +329,5 @@ Two different parts of one run also share the same fine structure in the spectru
 3. A run with different noise offsets, to see whether the shared fine structure comes from `white()`.
 4. The start-up fix, and a noise source that is right below 80 Hz.
 5. Then the real pellet: its capacitance and loss tangent with an LCR meter, and the cable and shielding problems that every high-impedance setup has.
+
+**Update:** I turned the INA121 into a board, powered from USB. The story is in the next post: [From simulation to a real preamp board](/CV/preamp-pcb-board/).
