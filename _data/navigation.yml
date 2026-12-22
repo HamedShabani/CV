@@ -30,6 +30,9 @@ main:
   - title: "Preamp Blog"
     url: /low-noise-preamp-for-high-impedance-transducers/
 
+  - title: "Preamp Board"
+    url: /preamp-pcb-board/
+
   - title: "Noise Blog"
     url: /noise-explorer/
 
